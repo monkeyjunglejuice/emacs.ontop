@@ -8,7 +8,8 @@
 ;;
 ;; --> 1. Enable or disable modules below by uncommenting and commenting.
 ;;     2. Save the file.
-;;     3. Restart Emacs to apply your changes, or do "M-x eon-load-modules".
+;;     3. Run "M-x eon-load-modules" to read the saved selection and load new
+;;        modules. Restart Emacs to remove or replace already loaded modules.
 ;;
 ;;     You can also load single modules via "<leader> x m"
 ;;     and unload manually loaded modules via "<leader> x M"
@@ -17,9 +18,10 @@
 ;;     on a module name below and do "<leader> f ." to visit a module file.
 ;;
 ;; The modules will be loaded one after another, as listed below.
-;; The loading process handels module dependencies, so that required modules
-;; will be loaded even if they are not explicitly enabled here.
-;; Conflicting modules will be prevented from loading.
+;; Required modules load first, even if they are not explicitly selected here.
+;; A module is skipped if a prerequisite fails or a conflict prevents loading.
+;; Conflict warnings show which selections brought in the conflicting modules.
+;; User modules shadow built-in modules of the same name; .el source is required.
 ;;
 ;;; Code:
 
