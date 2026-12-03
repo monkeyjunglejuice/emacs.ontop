@@ -320,12 +320,10 @@ Also remove TRAMP's empty LC_CTYPE override in the current buffer."
 ;;; COPY / PASTE
 
 ;; Copy/paste between TUI Emacs and graphical applications
-;; Only installed and loaded if Emacs really runs in the terminal UI,
 ;; e.g. via 'emacs -nw'.
 ;; <https://elpa.gnu.org/packages/xclip.html>
-(when (eon-terminalp)
-  (use-package xclip :ensure t
-    :config (xclip-mode 1)))
+(use-package xclip :ensure t
+  :config (xclip-mode 1))
 
 ;; No empty lines etc. in the kill ring
 ;; <https://github.com/NicholasBHubbard/clean-kill-ring.el>
