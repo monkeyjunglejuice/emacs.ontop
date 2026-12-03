@@ -206,7 +206,7 @@
   (defun eon-with-editor-export-editor-shell ()
     "Export `$EDITOR' and replace With-Editor's output with a fresh prompt."
     (with-editor-export-editor)
-    (when-let ((process (get-buffer-process (current-buffer))))
+    (when-let* ((process (get-buffer-process (current-buffer))))
       (let ((inhibit-read-only t))
         (delete-region (point-min) (process-mark process)))
       (comint-simple-send process "")))
