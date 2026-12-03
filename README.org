@@ -15,10 +15,8 @@ EON is a new Emacs distribution in the making, built on top of the zero-deps [[h
 - You cam customize EON without touching code if you prefer, just via Emacs' Customization UI. That comes with some perks like type checks (use ~setopt~ instead of plain ~setq~).
 
 - Fully modular with dependency/conflict management (e.g. Smartparens vs. Paredit)
-  + separation of built-in, contrib and user-defined modules
-  + override built-in modules with contrib- or personal modules
-  + modules follow Emacs package conventions (incl. metadata)
-  + contrib modules are standard Emacs (meta-)packages and can be published on Melpa, as Git repos, or just as a bunch of Elisp files (WIP)
+  + built-in and user-defined modules
+  + a user module shadows a built-in module of the same name
 
 - It's all just libraries: EON tries to integrate into your pre-existing Emacs config rather than to replace it. But that also means EON doesn't handle stuff that works only in =early-init.el=.
 
@@ -142,7 +140,6 @@ I've used Doom Emacs for roughly 2 years, because I was seeking a way out of the
 | - Many Doomishms!                                      | - Tries hard to re-use built-in facilities                 |
 | - User directory for personal config                   | - User directory for personal config                       |
 | - User-defined modules                                 | - User defined modules                                     |
-| - Contrib modules not realized (?)                     | - Contrib modules as Emacs packages (WIP)                  |
 | - Mature and covers a plethora of use-cases            | - Unstable and narrow focus, untested                      |
 | - Strongly opinionated                                 | - Bend it your way                                         |
 | - Deeply configured for Evil mode, many extra packages | - Basically stock Evil mode, less packages                 |
