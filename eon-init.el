@@ -226,10 +226,6 @@ run `eon-user-setup' first" eon-user-dir))
 
 ;; Module loading with dependency- and conflict resolver.
 
-;; TODO Add branch for interactive use, maybe ask for selection which
-;;      set of modules to load, e.g. only built-in modules vs. all modules.
-;; TODO Add option for forced reload.
-
 ;; The form `eon-module-metadata' should be present in each module file
 ;; to declare dependencies and conflicting modules using the
 ;; :requires and :conflicts keywords.
