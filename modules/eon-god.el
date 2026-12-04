@@ -152,21 +152,21 @@ Bound to \"i\" per default."
   (god-mode-enable-function-key-translation nil)
 
   (god-exempt-major-modes '(;; Default major modes
-                            ;; Info-mode
+                            Info-mode
                             ag-mode
                             calculator-mode
                             calendar-mode
                             cider-test-report-mode
                             compilation-mode
                             debugger-mode
-                            ;; dired-mode
+                            dired-mode
                             edebug-mode
-                            ;; ediff-mode
-                            ;; eww-mode
+                            ediff-mode
+                            eww-mode
                             geben-breakpoint-list-mode
                             git-commit-mode
                             grep-mode
-                            ;; ibuffer-mode
+                            ibuffer-mode
                             magit-popup-mode
                             org-agenda-mode
                             pdf-outline-buffer-mode
@@ -176,10 +176,10 @@ Bound to \"i\" per default."
                             vc-annotate-mode
                             wdired-mode
                             ;; Additional major modes
-                            ;; shell-mode
-                            ;; term-mode
-                            ;; eshell-mode
-                            ;; ghostel-mode
+                            shell-mode
+                            term-mode
+                            eshell-mode
+                            ghostel-mode
                             ))
 
   (god-exempt-predicates '(;; Default predicates
