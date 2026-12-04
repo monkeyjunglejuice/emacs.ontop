@@ -11,8 +11,7 @@
 ;;     3. Run "M-x eon-load-modules" to read the saved selection and load new
 ;;        modules. Restart Emacs to remove or replace already loaded modules.
 ;;
-;;     You can also load single modules via "<leader> x m"
-;;     and unload manually loaded modules via "<leader> x M"
+;;     You can also load single modules via "<leader> x m".
 ;;
 ;; --> Documentation lives in the module files. To learn more, place the cursor
 ;;     on a module name below and do "<leader> f ." to visit a module file.

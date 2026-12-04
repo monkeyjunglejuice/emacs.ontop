@@ -724,15 +724,8 @@ Resolution rules:
     (dolist (planned (plist-get resolution :load))
       (eon-module--load planned))))
 
-;; Placeholder
-(defalias 'eon-unload-module #'unload-feature)
-
-;; Add module commands to leader keybindings
 (with-eval-after-load 'eon
-  (keymap-set ctl-z-x-map "m" #'eon-load-module)
-  ;; NOTE Unloads only manually loaded modules right now,
-  ;; as it doesn't force unloading.
-  (keymap-set ctl-z-x-map "M" #'eon-unload-module))
+  (keymap-set ctl-z-x-map "m" #'eon-load-module))
 
 (defun eon--module-setup-file ()
   "Return the user module setup file, or the shipped setup if absent."
