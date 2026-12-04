@@ -416,6 +416,19 @@ Also remove TRAMP's empty LC_CTYPE override in the current buffer."
         ("c" . rainbow-mode)))
 
 ;; _____________________________________________________________________________
+;;; PROJECT MANAGEMENT EXTENSIONS
+;; <https://github.com/abougouffa/one-tab-per-project>
+
+;; Automatically create a tab per project, providing a light tab-bar based
+;; workspace management
+
+(use-package otpp :ensure t
+  :after project
+  :init
+  ;; Enable `otpp-mode' globally
+  (otpp-mode 1))
+
+;; _____________________________________________________________________________
 ;;; ORG MODE EXTENSIONS
 
 ;; <https://github.com/alphapapa/org-sticky-header>
