@@ -89,12 +89,12 @@
                             "\\`\\*slime-description"
                             "\\`\\*slime-events"))
 
-  :hook
+  ;; :hook
 
-  ;; Automatically start a Lisp REPL when opening a Lisp buffer
-  (slime-mode . (lambda ()
-                  (unless (slime-connected-p)
-                    (save-excursion (slime)))))
+  ;; Automatically start a Lisp REPL when opening a Lisp buffer?
+  ;; (slime-mode . (lambda ()
+  ;;                 (unless (slime-connected-p)
+  ;;                   (save-excursion (slime)))))
 
   :bind
 
