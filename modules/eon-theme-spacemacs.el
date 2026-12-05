@@ -33,6 +33,7 @@
 
 (use-package spacemacs-theme :ensure t
   :custom
+  (spacemacs-theme-force-gui-colors t)
   (spacemacs-theme-underline-parens t)
   (spacemacs-theme-org-height nil)
   (spacemacs-theme-org-highlight t))
