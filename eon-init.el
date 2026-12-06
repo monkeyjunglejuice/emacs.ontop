@@ -199,21 +199,38 @@ The value always ends with a directory separator.")
       (copy-file src-user-mod dest-user-mod)
       (message "Created personal module: %s" dest-user-mod))))
 
+(defun eon-user-setup--project ()
+  "Recognize and register the EON user directory as a project.
+
+The directory can be removed from known projects with the command
+`project-forget-project'; the command `eon-user-setup' adds it again."
+  (require 'project)
+  (add-to-list 'project-vc-extra-root-markers "eon-setup-modules.el")
+  (project-remember-project (project-current nil eon-user-dir)))
+
 (defun eon-user-setup ()
-  "Create user directory and files, if they don't exist yet."
+  "Create user directory and files, if they don't exist yet.
+
+Also adds the user directory to the known projects."
   (interactive)
   (eon-user-setup--dirs)
   (eon-user-setup--files)
+  (eon-user-setup--project)
   (message "Your user directory is ready: %s" eon-user-dir))
 
 (defun eon-user-find-file ()
-  "Run `find-file' in `eon-user-dir'."
+  "Find a file in `eon-user-dir', using Project.el when registered."
   (interactive)
   (unless (file-directory-p eon-user-dir)
     (user-error "User directory doesn't exist at %s; \
 run `eon-user-setup' first" eon-user-dir))
+  (require 'project)
   (let ((default-directory eon-user-dir))
-    (call-interactively #'find-file)))
+    (call-interactively
+     (if (member (abbreviate-file-name eon-user-dir)
+                 (project-known-project-roots))
+         #'project-find-file
+       #'find-file))))
 
 ;; Add keybindings to the leader
 (with-eval-after-load 'eon
