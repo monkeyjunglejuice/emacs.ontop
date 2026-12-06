@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.2
+;; Version: 2.8.4
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -250,8 +250,8 @@ Cancel the previous one if present."
 ;; Prevents from interrupted compilations and leftover artifacts.
 (setopt native-comp-async-query-on-exit t)
 
-;; Don't waste battery on native compilation?
-(setopt native-comp-async-on-battery-power nil)
+;; Allow native asynchronous compilation while on battery power?
+(setopt native-comp-async-on-battery-power t)
 
 ;; Following options are not set if Emacs starts via "emacs --debug-init"
 (unless init-file-debug
@@ -557,6 +557,11 @@ When called interactively, also echo the result."
 ;; Avoid gaps in some window managers
 (setopt frame-resize-pixelwise t)
 
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; - Frame transparency
+
+;; TODO
+
 ;; _____________________________________________________________________________
 ;;; USER INTERFACE
 
@@ -769,14 +774,18 @@ a `cursor-type' or nil. The first non-nil return wins.")
 ;;; WHICH-KEY
 ;; Show a menu with available keybindings
 
-(setopt which-key-lighter ""
-        which-key-separator " "
-        which-key-idle-delay 0.3
-        which-key-idle-secondary-delay 0.0
-        which-key-sort-uppercase-first nil
-        which-key-sort-order 'which-key-key-order-alpha
-        which-key-preserve-window-configuration t
-        which-key-add-column-padding 2)
+(setopt  which-key-lighter ""
+         which-key-separator " "
+         which-key-idle-delay 0.3
+         which-key-idle-secondary-delay 0.0
+         which-key-sort-uppercase-first nil
+         which-key-sort-order 'which-key-key-order-alpha
+         which-key-preserve-window-configuration t
+         which-key-add-column-padding 2
+         which-key-min-display-lines 2
+         which-key-show-transient-maps t
+         which-key-show-operator-state-maps t
+         which-key-allow-imprecise-window-fit nil)
 
 (which-key-mode 1)
 
@@ -3399,6 +3408,9 @@ When called interactively, select PROFILE with completion."
                                   (project-vc-dir      "VC/Git" ?v)
                                   (project-eshell      "Eshell" ?e)
                                   (project-shell       "Shell"  ?s)))
+
+;; Open project files via "<leader> f SPC"
+(keymap-set ctl-z-f-map "SPC" #'project-find-file)
 
 ;; _____________________________________________________________________________
 ;;; VERSION CONTROL / GIT
