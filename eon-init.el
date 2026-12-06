@@ -199,19 +199,19 @@ The value always ends with a directory separator.")
       (copy-file src-user-mod dest-user-mod)
       (message "Created personal module: %s" dest-user-mod))))
 
+;; Make `eon-root-dir' and `eon-user-dir' recognizable by Project.el
+(require 'project)
+(add-to-list 'project-vc-extra-root-markers "eon-setup-modules.el")
+
 (defun eon-user-setup--project ()
   "Recognize and register the EON user directory as a project.
-
 The directory can be removed from known projects with the command
 `project-forget-project'; the command `eon-user-setup' adds it again."
-  (require 'project)
-  (add-to-list 'project-vc-extra-root-markers "eon-setup-modules.el")
   (project-remember-project (project-current nil eon-user-dir)))
 
 (defun eon-user-setup ()
   "Create user directory and files, if they don't exist yet.
-
-Also adds the user directory to the known projects."
+Also add the user directory to the known projects."
   (interactive)
   (eon-user-setup--dirs)
   (eon-user-setup--files)
