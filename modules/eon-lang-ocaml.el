@@ -23,7 +23,7 @@
 ;;; Code:
 
 (eon-module-metadata
- :conflicts '()
+ :conflicts '(eon-lang-neocaml)
  :requires  '(eon))
 
 ;; _____________________________________________________________________________

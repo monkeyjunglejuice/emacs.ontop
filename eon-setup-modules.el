@@ -118,8 +118,9 @@
    ;; eon-lang-lean                 ; Lean programming
    ;; eon-lang-lfe                  ; Lisp Flavoured Erlang programming
    ;; eon-lang-lua                  ; Lua programming
+   ;; eon-lang-neocaml              ; Ocaml programming with Neocaml
    ;; eon-lang-nix                  ; Nix programming
-   ;; eon-lang-ocaml                ; Ocaml programming
+   ;; eon-lang-ocaml                ; Ocaml programming with Tuareg/Merlin
    ;; eon-lang-racket               ; Racket programming
    ;; eon-lang-scheme               ; Shared config for Scheme programming
    ;; eon-lang-scheme-chez          ; Chez Scheme
