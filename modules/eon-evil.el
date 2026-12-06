@@ -16,7 +16,7 @@
 ;;; Code:
 
 (eon-module-metadata
- :conflicts '(eon-god eon-hel eon-helix eon-meow)
+ :conflicts '(eon-god eon-helix eon-meow)
  :requires  '(eon))
 
 ;; _____________________________________________________________________________
