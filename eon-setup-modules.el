@@ -34,6 +34,7 @@
    ;; Basic and shared functionality.
 
    eon                              ; Configures built-in Emacs packages
+   eon-env                          ; Capture path and shell environment
    eon-base                         ; Configures generally useful packages
 
    ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
