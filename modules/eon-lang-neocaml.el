@@ -323,10 +323,10 @@
 ;; Notebook-like literate programming in Emacs
 ;; Evaluate OCaml code in Org source code blocks via "C-c C-c"
 
-;; (use-package ob-ocaml :ensure nil
-;;   :after org
-;;   :custom
-;;   (org-babel-ocaml-command "ocaml -nopromptcont"))
+(use-package ob-ocaml :ensure nil
+  :after org
+  :custom
+  (org-babel-ocaml-command "ocaml -nopromptcont"))
 
 ;; _____________________________________________________________________________
 (provide 'eon-lang-neocaml)
