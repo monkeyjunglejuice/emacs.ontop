@@ -22,7 +22,7 @@
 
 ;; _____________________________________________________________________________
 ;;; ENVRC
-;; <https://github.com/purcell/exec-path-from-shell>
+;; <https://github.com/purcell/envrc>
 ;; <https://direnv.net>
 
 (use-package envrc :ensure t
