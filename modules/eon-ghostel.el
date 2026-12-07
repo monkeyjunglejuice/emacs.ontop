@@ -90,7 +90,7 @@
               :around #'eon-ghostel-tramp-shell-spec)
 
   ;; Don't pass "<escape>" to the terminal in `semi-char-mode'.
-  ;; To send ESC, use "<localleader> ESC" instead.
+  ;; To send ESC, use "C-q ESC" instead.
   (setopt ghostel-keymap-exceptions
           (eon-adjoin ghostel-keymap-exceptions "<escape>"))
 
