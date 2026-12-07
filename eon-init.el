@@ -305,7 +305,7 @@ Signal an error for a compiled-only module in the first matching directory."
   "Metadata table dynamically bound for the current resolution.")
 
 (defvar eon-module--loaded-metadata nil
-  "Metadata recorded when EON successfully loads a module.")
+  "Alist mapping modules to (HISTORY-ENTRY METADATA FAILURE).")
 
 (defvar eon-module--active-cache nil
   "Active module lookup cache for the current load operation.")
@@ -355,22 +355,29 @@ Signal an error for a compiled-only module in the first matching directory."
                do (error "Invalid or repeated metadata key %S in %S" key module)
                do (push key keys)))
     (dolist (required requires)
-      (unless (eon-module-file required)
+      (unless (or (eon-module-file required) (eon-module--active-entry required))
         (error "Module %S requires unknown EON module %S"
                module required)))
     (dolist (conflict conflicts)
-      (unless (eon-module-file conflict)
+      (unless (or (eon-module-file conflict) (eon-module--active-entry conflict))
         (error "Module %S conflicts with unknown EON module %S"
                module conflict)))
     (list :module module :file file :requires requires :conflicts conflicts)))
 
 (defun eon-module-metadata-get (module)
-  "Return MODULE metadata, reusing it only within the current resolution."
-  (if eon-module--plan-metadata
-      (or (gethash module eon-module--plan-metadata)
-          (puthash module (eon-module-metadata-read module)
-                  eon-module--plan-metadata))
-    (eon-module-metadata-read module)))
+  "Return MODULE metadata for the selected source or its matching live load."
+  (or (and eon-module--plan-metadata
+           (gethash module eon-module--plan-metadata))
+      (let* ((entry (eon-module--active-entry module))
+             (file (or (eon-module-file module) (car entry)
+                      (error "Unknown EON module: %S" module)))
+             (metadata
+              (if (eon-module--same-file-p file (car entry))
+                  (eon-module--active-metadata module entry)
+                (eon-module-metadata-read module file))))
+        (when eon-module--plan-metadata
+          (puthash module metadata eon-module--plan-metadata))
+        metadata)))
 
 (defun eon-module-requires (module)
   "Return modules required by MODULE."
@@ -387,112 +394,138 @@ Signal an error for a compiled-only module in the first matching directory."
 
 (defun eon-module--same-file-p (file other)
   "Return non-nil if FILE and OTHER identify the same file."
-  (and other (or (equal file other) (file-equal-p file other))))
+  (and file other (or (equal file other) (file-equal-p file other))))
 
-(defun eon-module--active-provider (module paths cache)
-  "Find MODULE's active provider in PATHS or EON's records, using CACHE."
-  (when-let* ((file (feature-file module)))
-    (let* ((saved (alist-get module eon-module--loaded-metadata))
-           (key (list module file saved paths))
-           (cached (gethash key cache 'unknown)))
-      (if (not (eq cached 'unknown))
-          cached
-        (puthash key
-                (cond
-                 ((eon-module--same-file-p file (plist-get saved :file))
-                  (list module file saved))
-                 ((and (string-suffix-p ".el" file)
-                       (equal (file-name-base file) (symbol-name module))
-                       (cl-some (lambda (dir)
-                                  (eon-module--same-file-p
-                                   dir (file-name-directory file)))
-                                paths))
-                  (list module file nil)))
-                cache)))))
+(defun eon-module--load-record (module entry)
+  "Return MODULE's record only for the same load-history ENTRY."
+  (let ((record (alist-get module eon-module--loaded-metadata)))
+    (when (and entry (eq entry (car record))) record)))
 
 (defun eon-module--active-providers (cache)
-  "Return (MODULE FILE SAVED) entries for active EON modules using CACHE."
+  "Return an alist of active EON modules and their load-history entries."
   (let ((snapshot (gethash :snapshot cache)))
     (unless (and snapshot (eq (car snapshot) features)
                 (eq (cadr snapshot) load-history))
-      (let ((paths (eon-module-load-path))
-            (names (make-hash-table :test #'equal)))
-        (dolist (dir paths)
-          (dolist (file (directory-files dir nil "\\.el\\'"))
-            (puthash (file-name-base file) t names)))
-        (dolist (entry eon-module--loaded-metadata)
-          (puthash (symbol-name (car entry)) t names))
-        (let ((providers
-              (cl-loop for module in features
-                       for provider = (when (gethash (symbol-name module) names)
-                                        (eon-module--active-provider
-                                         module paths cache))
-                       when provider collect provider)))
-          (setq snapshot (puthash :snapshot
-                                 (list features load-history providers)
-                                 cache)))))
+      (let ((paths (delq nil (list eon-user-modules-dir eon-modules-dir)))
+            providers)
+        (dolist (entry load-history)
+          (let* ((file (car entry))
+                (module (and (stringp file) (string-suffix-p ".el" file)
+                             (intern-soft (file-name-base file)))))
+            (when (and module (not (assq module providers))
+                       (featurep module)
+                       (member (cons 'provide module) (cdr entry))
+                       (or (eon-module--load-record module entry)
+                          (let* ((dir (file-name-directory file))
+                                 (key (cons dir paths))
+                                 (known (gethash key cache 'unknown)))
+                            (if (eq known 'unknown)
+                                (puthash key
+                                         (cl-some (lambda (path)
+                                                    (eon-module--same-file-p
+                                                     path dir))
+                                                  paths)
+                                         cache)
+                               known)))
+                       (equal file (feature-file module)))
+              (push (cons module entry) providers))))
+        (setq snapshot (puthash :snapshot
+                                (list features load-history (nreverse providers))
+                                cache))))
     (nth 2 snapshot)))
 
-(defun eon-module--provider-conflicts (module file saved cache)
-  "Return MODULE conflicts from SAVED metadata or its active source FILE."
-  (if saved
-      (plist-get saved :conflicts)
-    (let ((conflicts (gethash file cache 'unknown)))
-      (if (not (eq conflicts 'unknown))
-          conflicts
-        (puthash file
-                 (when (file-readable-p file)
-                   (eon-module-metadata--symbol-list
-                    (plist-get (cdr (eon-module-metadata--read-form file))
-                               :conflicts)
-                    :conflicts module))
-                 cache)))))
+(defun eon-module--active-entry (module)
+  "Return the `load-history' entry for an active EON MODULE."
+  (when (featurep module)
+    (alist-get module (eon-module--active-providers
+                       (or eon-module--active-cache
+                          (make-hash-table :test #'equal))))))
+
+(defun eon-module--active-metadata (module entry)
+  "Return MODULE metadata for this load, recording it on first observation."
+  (or (cadr (eon-module--load-record module entry))
+      (let ((file (car entry)))
+        (unless (file-readable-p file)
+          (error "Cannot check active module %S: source unavailable at %s"
+                module file))
+        (let ((metadata (eon-module-metadata-read module file)))
+          (setf (alist-get module eon-module--loaded-metadata)
+                (list entry metadata))
+          metadata))))
 
 (defun eon-module--active-conflicts (module metadata)
   "Return active EON modules that conflict with MODULE and METADATA."
   (let ((cache (or eon-module--active-cache (make-hash-table :test #'equal)))
         conflicts)
-    (pcase-dolist (`(,active ,file ,saved) (eon-module--active-providers cache))
+    (pcase-dolist (`(,active . ,entry) (eon-module--active-providers cache))
       (unless (eq active module)
         (condition-case err
             (when (or (memq active (plist-get metadata :conflicts))
-                     (memq module (eon-module--provider-conflicts
-                                   active file saved cache)))
+                     (memq module (plist-get
+                                   (eon-module--active-metadata active entry)
+                                   :conflicts)))
              (push active conflicts))
           (error (unless conflicts (signal (car err) (cdr err)))))))
     (nreverse conflicts)))
 
-(defun eon-module--check-load (module metadata &optional report-conflict)
-  "Reject a wrong provider or active conflict before loading MODULE.
-Call REPORT-CONFLICT with each conflicting active module when supplied."
-  (if (featurep module)
-      (unless (eon-module--same-file-p (plist-get metadata :file)
-                                       (feature-file module))
+(defun eon-module--check-provider (module file)
+  "Reject a loaded MODULE if FILE did not provide it."
+  (when (featurep module)
+    (let ((provider (feature-file module)))
+      (unless (eon-module--same-file-p file provider)
         (error "%S is already provided by %s, not %s; restart Emacs"
-               module (or (feature-file module) "an unknown file")
-               (plist-get metadata :file)))
-    (when-let* ((conflicts (eon-module--active-conflicts module metadata)))
-      (when report-conflict
-        (mapc report-conflict conflicts))
-      (error "conflicts with active module %S" (car conflicts)))))
+               module (or provider "an unknown file") file))
+      (when-let* ((failure (nth 2 (eon-module--load-record
+                                   module (eon-module--active-entry module)))))
+        (error "%s" failure)))))
+
+(defun eon-module--check-conflicts (module metadata &optional report)
+  "Reject active conflicts for MODULE, passing each to REPORT if supplied."
+  (when-let* ((conflicts (eon-module--active-conflicts module metadata)))
+    (when report (mapc report conflicts))
+    (error "conflicts with active module %S" (car conflicts))))
+
+(defun eon-module--check-requirements (metadata)
+  "Check that the prerequisites in METADATA are still loaded as planned."
+  (dolist (required (plist-get metadata :requires))
+    (unless (featurep required)
+      (error "prerequisite %S is no longer loaded" required))
+    (eon-module--check-provider
+     required (plist-get (eon-module-metadata-get required) :file))))
 
 (defun eon-module--load (module)
-  "Load the planned source for MODULE, checking its provider."
+  "Load the planned source for MODULE and check its runtime constraints."
   (let* ((metadata (eon-module-metadata-get module))
          (file (plist-get metadata :file)))
-    (when-let* ((missing (cl-find-if-not #'featurep
-                                        (plist-get metadata :requires))))
-      (error "prerequisite %S is no longer loaded" missing))
-    (eon-module--check-load module metadata)
+    (eon-module--check-provider module file)
+    (when-let* ((entry (eon-module--active-entry module)))
+      (setq metadata (eon-module--active-metadata module entry)))
+    (eon-module--check-requirements metadata)
+    (eon-module--check-conflicts module metadata)
     (unless (featurep module)
-      (unwind-protect
-          (load file nil t t)
-        (when eon-module--active-cache
-          (remhash :snapshot eon-module--active-cache)))
+      (let (finished)
+        (unwind-protect
+            (setq finished (load file nil t t))
+          (when eon-module--active-cache
+            (remhash :snapshot eon-module--active-cache))
+          (when (and (not finished) (featurep module) (not (feature-file module)))
+            (setq features (delq module features)))))
       (unless (featurep module)
         (error "%s did not provide %S" file module))
-      (eon-module--check-load module metadata)
-      (setf (alist-get module eon-module--loaded-metadata) metadata))))
+      (eon-module--check-provider module file)
+      (let ((entry (eon-module--active-entry module)))
+        (condition-case err
+            (progn
+              (eon-module--check-requirements metadata)
+              (eon-module--check-conflicts module metadata)
+              (setf (alist-get module eon-module--loaded-metadata)
+                    (list entry metadata)))
+          (error
+           (let ((failure (format "%s loaded with partial effects: %s; restart Emacs"
+                                  file (error-message-string err))))
+             (setf (alist-get module eon-module--loaded-metadata)
+                   (list entry metadata failure))
+             (error "%s" failure))))))))
 
 (defun eon-module--conflict-paths (roots edges conflicts)
   "Return one dependency path per ROOT for each module in CONFLICTS.
@@ -618,9 +651,11 @@ Resolution rules:
              (condition-case err
                  (let* ((metadata (eon-module-metadata-get module))
                         (requires (plist-get metadata :requires)))
-                   (eon-module--check-load
-                    module metadata
-                    (lambda (active) (record-conflict module active t)))
+                   (eon-module--check-provider module (plist-get metadata :file))
+                   (unless (featurep module)
+                     (eon-module--check-conflicts
+                      module metadata
+                      (lambda (active) (record-conflict module active t))))
                    (puthash module requires edges)
                    (push module visiting)
                    (dolist (required requires)
@@ -747,20 +782,28 @@ Resolution rules:
         user-setup
       (expand-file-name "eon-setup-modules.el" eon-root-dir))))
 
-(require 'eon-setup-modules (eon--module-setup-file))
+(defun eon--read-module-selection ()
+  "Read the saved setup and return its validated module list."
+  (let* ((file (eon--module-setup-file))
+         (unset (make-symbol "unset"))
+         (eon-modules unset))
+    (load file nil t t)
+    (when (eq eon-modules unset)
+      (error "%s did not set eon-modules" file))
+    (unless (and (proper-list-p eon-modules) (cl-every #'symbolp eon-modules))
+      (error "%s must set eon-modules to a proper list of module symbols" file))
+    eon-modules))
+
+(setq eon-modules (eon--read-module-selection))
 
 (defun eon-load-modules (&optional modules-list)
   "Load each EON module from MODULES-LIST, defaulting to `eon-modules'.
 
 Dependencies are loaded first, conflicting modules are skipped.
 If one module fails, report the error and continue loading the rest.
-Interactively, reload the saved module setup first. Do not unload modules."
+Interactively, reload the saved module setup first."
   (interactive
-   (let ((selection (let (eon-modules)
-                      (load (eon--module-setup-file) nil t t)
-                      eon-modules)))
-     (setq eon-modules selection)
-     nil))
+   (progn (setq eon-modules (eon--read-module-selection)) nil))
   (let* ((eon-module--plan-metadata (make-hash-table :test #'eq))
          (eon-module--active-cache (make-hash-table :test #'equal))
          (resolution (eon-module-resolve (or modules-list eon-modules)))
@@ -781,9 +824,9 @@ Interactively, reload the saved module setup first. Do not unload modules."
     ;; Load unaffected modules
     (dolist (module modules)
       (if-let* ((missing (cl-find-if-not
-                           (lambda (required)
-                             (and (memq required loaded) (featurep required)))
-                           (eon-module-requires module))))
+                          (lambda (required)
+                            (and (memq required loaded) (featurep required)))
+                          (eon-module-requires module))))
           (eon--warning
            (format "Skipped module %S: prerequisite %S did not load"
                    module missing))
