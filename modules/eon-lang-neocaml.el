@@ -149,9 +149,8 @@
    "--yes"              ; Answer "yes" to all questions
    ;; Package selection
    "dune"
-   "dune-release"
    "ocaml-lsp-server"
-   "utop"
+   "ocamlformat"
    "odoc"
    "omod"))
 
