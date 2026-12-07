@@ -60,16 +60,32 @@
 ;; <https://github.com/bbatsov/neocaml>
 
 (use-package neocaml :ensure t
+
   :init
+
   (eon-localleader-defkeymap neocaml-base-mode eon-localleader-neocaml-base-map
     :doc "Local leader keymap for the Neocaml major mode.")
+
+  :custom
+
+  (neocaml-dune-use-opam-exec t)
+
   :hook
+
   (neocaml-base-mode . eglot-ensure))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; TOPLEVEL (REPL)
+;; <https://neocaml.org/repl>
 
 (use-package neocaml-repl :ensure nil
   :after neocaml
   :hook
   (neocaml-base-mode . neocaml-repl-minor-mode))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; DUNE
+;; <https://neocaml.org/opam_and_dune>
 
 (use-package neocaml-dune-interaction :ensure nil
   :after neocaml
