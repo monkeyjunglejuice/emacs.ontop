@@ -307,9 +307,6 @@ Also remove TRAMP's empty LC_CTYPE override in the current buffer."
 ;; <https://elpa.gnu.org/packages/csv-mode.html>
 (use-package csv-mode :ensure t)
 
-;; <https://github.com/dhall-lang/dhall-lang>
-(use-package dhall-mode :ensure t)
-
 ;; TODO Remove with Emacs 31 minimum requirement
 (when (< emacs-major-version 31)
 
