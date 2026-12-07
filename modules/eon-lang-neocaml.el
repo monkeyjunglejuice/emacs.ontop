@@ -66,10 +66,6 @@
   (eon-localleader-defkeymap neocaml-base-mode eon-localleader-neocaml-base-map
     :doc "Local leader keymap for the Neocaml major mode.")
 
-  :custom
-
-  (neocaml-dune-use-opam-exec t)
-
   :hook
 
   (neocaml-base-mode . eglot-ensure))
@@ -80,7 +76,21 @@
 
 (use-package neocaml-repl :ensure nil
   :after neocaml
+
+  :custom
+
+  ;; Set which OCaml toplevel neocaml-repl launches.
+  ;; - ocaml: the standard ocaml toplevel, using neocaml-repl-program-name
+  ;; and neocaml-repl-program-args (recommended in Emacs);
+  ;; - utop: the utop toplevel;
+  ;; - dune-utop: dune utop for the current dune project, run from its
+  ;; root and following `neocaml-dune-program' and `neocaml-dune-use-opam-exec';
+  ;; Set this globally or per project via a .dir-locals.el file;
+  ;; the REPL reads it when it starts.
+  (neocaml-repl-flavor 'ocaml)
+
   :hook
+
   (neocaml-base-mode . neocaml-repl-minor-mode))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
@@ -89,7 +99,13 @@
 
 (use-package neocaml-dune-interaction :ensure nil
   :after neocaml
+
+  :custom
+
+  (neocaml-dune-use-opam-exec t)
+
   :hook
+
   (neocaml-base-mode . neocaml-dune-interaction-mode))
 
 ;; _____________________________________________________________________________
@@ -105,6 +121,9 @@
 ;; _____________________________________________________________________________
 ;;; OPAM SWITCH MANAGEMENT
 ;; <https://github.com/ProofGeneral/opam-switch-mode>
+
+;; Use the command "M-x opam-switch-set-switch" to select a Opam switch for the
+;; whole Emacs session. Prefer Envrc for separate project environments.
 
 (use-package opam-switch-mode :ensure t
   :after neocaml
