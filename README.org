@@ -129,27 +129,27 @@ Check out the module files in order to learn about the commands and key bindings
 
 * Comparison: Doom Emacs vs. EON
 I've used Doom Emacs for roughly 2 years, because I was seeking a way out of the yak-shaving treadmill. However, I realized that my Doom Emacs config was mostly about fighting opinions, and I would be more satisfied with a clean slate and bending everything to MY opinions (har har). So I went back to my own Emacs config and made it publicly available.
-| Doom Emacs                                             | EON                                                        |
-|--------------------------------------------------------+------------------------------------------------------------|
-| - Thousands of users                                   | - Few users                                                |
-| - Throw away your own Emacs config                     | - Non-invasive; Eon integrates as a library                |
-| - "Fast" startup (masked), lags at runtime             | - Slower startup (not optimized yet), snappy at runtime    |
-| - Focus on VIM-keybindings (Evil)                      | - Agnostic: God-mode, Evil, stock Emacs, Meow, Helix (WIP) |
-| - Superficially modular, but tightly coupled           | - Fully modular, decoupled                                 |
-| - Modules don't follow Emacs conventions               | - Modules are Emacs features/packages                      |
-| - Many Doomishms!                                      | - Tries hard to re-use built-in facilities                 |
-| - User directory for personal config                   | - User directory for personal config                       |
-| - User-defined modules                                 | - User defined modules                                     |
-| - Mature and covers a plethora of use-cases            | - Unstable and narrow focus, untested                      |
-| - Strongly opinionated                                 | - Bend it your way                                         |
-| - Deeply configured for Evil mode, many extra packages | - Basically stock Evil mode, less packages                 |
-| - Covers hundreds of edge cases and tweaks             | - Less edge cases (dis)covered, less tweaks                |
-| - Many bugfixes, legacy code                           | - Less bugs discovered, fresh start, no legacy code        |
-| - Partly backwards-compatible to Emacs 28.1            | - Minimum required Emacs version 30.1                      |
-| - Uses Straigth.el package manager                     | - Uses built-in Package.el, others possible (WIP)          |
-| - Despises Customization UI                            | - Embraces Customization UI                                |
-| - Relies on shell script helpers & command line        | - Pure Emacs Lisp, self-contained                          |
-| - Many directories and files                           | - Simple architecture                                      |
+| Doom Emacs                                             | EON                                                     |
+|--------------------------------------------------------+---------------------------------------------------------|
+| - Thousands of users                                   | - Few users                                             |
+| - Throw away your own Emacs config                     | - Non-invasive; Eon integrates as a library             |
+| - "Fast" startup (masked), lags at runtime             | - Slower startup (not optimized yet), snappy at runtime |
+| - Focus on VIM-keybindings (Evil)                      | - Agnostic: God-mode, Evil, stock Emacs, Meow, Helix    |
+| - Superficially modular, but tightly coupled           | - Fully modular: each single module can be overridden   |
+| - Modules don't follow Emacs conventions               | - Modules are Emacs features                            |
+| - Many Doomishms!                                      | - Tries hard to re-use built-in facilities              |
+| - User directory for personal config                   | - User directory for personal modules                   |
+| - User-defined modules                                 | - User defined modules, less boilerplate                |
+| - Mature and covers a plethora of use-cases            | - Unstable and narrow focus, not widely tested          |
+| - Strongly opinionated                                 | - Bend it your way                                      |
+| - Deeply configured for Evil mode, many extra packages | - Basically stock Evil mode, less packages              |
+| - Covers hundreds of edge cases and tweaks             | - Less edge cases (dis)covered, less tweaks             |
+| - Many bugfixes, legacy code                           | - Less bugs discovered, fresh start, no legacy code     |
+| - Partly backwards-compatible to Emacs 28.1            | - Minimum required Emacs version 30.1                   |
+| - Uses Straigth.el package manager                     | - Uses built-in Package.el, others possible (WIP)       |
+| - Despises Customization UI                            | - Embraces Customization UI                             |
+| - Relies on external command line commands             | - Pure Emacs Lisp, self-contained                       |
+| - Many directories and files                           | - Simple architecture, easy to modify                   |
 
 * Comparison: Spacemacs vs. EON
 I don't know Spacemacs very well, as I've been using Doom Emacs mostly. However, I'll give it a (probably unfair) try, reflecting my superficial impression.
@@ -161,25 +161,25 @@ I don't know Spacemacs very well, as I've been using Doom Emacs mostly. However,
 | Even more tangled than Doom Emacs                    | Everything is a module                             |
 | Very legacy code                                     | Fresh start                                        |
 | Defaults to old and established packages (Helm, ...) | Defaults to newer packages (Consult, Vertico, ...) |
-| Stock Emacs keybindings and Evil                     | Editor model agnostic                              |
+| Stock Emacs keybindings and Evil                     | Editing-model agnostic                             |
 | Leader key paradigm exhausted                        | Much less, but less functionality also             |
 | Best Emacs theme                                     | Piggy-back                                         |
 
 * Principles and Goals
 
-- Don't be invasive or patronizing: provide add-ons rather than replacements. In the large: EON tries to integrate into your pre-existing Emacs config rather than aiming to replace it. And in the small: global variables are often used across packages -- don't "setq" these variables, but do "add-to-list" instead (this negligence appears very often in instructions for how to setup packages).
+- Don't be invasive or patronizing: provide add-ons rather than replacements. In the large: EON tries to integrate into your pre-existing Emacs config rather than aiming to replace it.
 
-- Consistency: Adhering to Emacs conventions and doing common actions in the same way is crucial for the user experience (e.g. same Eglot keybindings across all languages; consistant keybindings for "evaluate expression", "compile", etc.). If in doubt, follow Emacs conventions, `eon-commonlisp.el' or `eon-ocaml.el'.
+- Consistency: Adhering to Emacs conventions and doing common actions in the same way is crucial for the user experience.
 
-- Beginner-friendly: No opinionated "Emacs-framework". Novice Emacs users willing to touch Elisp code should be able to follow, adapt code and and immediately celebrate their achievements. Code should be decoupled and modificable, separately usable and stealable -- if that leads to some redundancy, it's fine.
+- Beginner-friendly: Minimally opinionated Emacs-framework. Novice Emacs users willing to touch Elisp code should be able to follow, adapt code and and immediately celebrate their achievements. Code should be decoupled and modificable, separately usable and stealable -- it's fine when that leads to some redundancy.
 
 - Reading the documentation in the Elisp files shall be a reward in itself. Include tipps, tricks, alternatives.
 
 - Carefully pre-configured: the goal is not to pack as much features as possible for each language, but to identify the subtleties, refine iteratively, and work out best practices.
 
-- Portable: EON Should work on recent Linux/Unix, Windows and MacOS systems; Compatibility with Emacs versions from what's in Debian stable upwards (Debian as a fairly conservative GNU/Linux distro seems a good measure).
+- Portable: EON Should work on recent Linux/Unix, MacOS and Windows systems; backwards-compatibility is limited the previous major-version.
 
-- Only rely on Emacs features enabled by the GNU Emacs distribution's default build options as a smallest common denominator. Platform-specific enhancements are fine, as long as they are enabled conditionally (e.g. macOS-specific UI functionality)
+- Only rely on Emacs features enabled by the GNU Emacs distribution's default build options as a smallest common denominator. Platform-specific enhancements are fine, as long as they are enabled conditionally (e.g. macOS-specific UI functionality).
 
 * Credits and Acknowledgements
 
