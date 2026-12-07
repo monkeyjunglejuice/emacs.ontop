@@ -36,7 +36,7 @@
 
 (use-package neocaml :ensure t
   :init
-  (eon-localleader-defkeymap neocaml-base-mode eon-localleader-neocaml-map
+  (eon-localleader-defkeymap neocaml-base-mode eon-localleader-neocaml-base-map
     :doc "Local leader keymap for the Neocaml major mode.")
   :hook
   (neocaml-base-mode . eglot-ensure))
@@ -69,7 +69,7 @@
   :hook
   (neocaml-base-mode . opam-switch-mode)
   :bind
-  (:map eon-localleader-neocaml-map
+  (:map eon-localleader-neocaml-base-map
         ("s" . opam-switch-set-switch)))
 
 ;; _____________________________________________________________________________
