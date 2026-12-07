@@ -312,10 +312,10 @@
 ;;; AUTO-INDENTATION
 
 ;; Enable `aggressive-indent-mode' per major mode
-;; (when (eon-modulep 'eon-indent)
-;;   (use-package aggressive-indent :ensure t
-;;     :hook
-;;     (tuareg-mode . aggressive-indent-mode)))
+(when (eon-modulep 'eon-indent)
+  (use-package aggressive-indent :ensure t
+    :hook
+    (neocaml-base-mode . aggressive-indent-mode)))
 
 ;; _____________________________________________________________________________
 ;;; ORG-MODE BABEL
