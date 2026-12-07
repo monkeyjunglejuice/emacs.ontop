@@ -13,12 +13,37 @@
 
 ;;; Commentary:
 ;;
-;; The aim is to provide a comprehensive OCaml setup based on the Neocaml major
-;; mode. Using this module, you will not need to load `opam-user-setup.el' in
-;; Emacs, because the functionality is already included here. It's nevertheless
-;; a good idea to install "user-setup" package via "opam install user-setup" or
-;; `opam-install-dev-packages', because some of its dependencies are quite
-;; useful.
+;; OCaml development with Neocaml, Eglot (LSP client), REPL and Dune
+;; integration. Install ocaml-lsp-server and dune in the project's OPAM switch.
+;; There is no need to load OPAM's `opam-user-setup.el'.
+;;
+;; The switch environment must be available before Eglot starts ocamllsp.
+;; Neocaml and Project.el do not activate it. Bash may activate it through
+;; prompt hooks in Shell or Ghostel, but this does not update Emacs buffers
+;; or Eshell. `exec-path-from-shell' does not run those prompt hooks either.
+;;
+;; To activate an existing project-local switch in Emacs:
+;; 1. Install direnv, enable `eon-direnv' in `eon-setup-modules.el' and
+;;    restart Emacs. This module uses Envrc for buffer-local environments.
+;; 2. In the project root containing _opam, create .envrc with one line:
+;;
+;;      layout opam
+;;
+;; 3. Review .envrc, then run "direnv allow" in the project root.
+;;    Authorize only trusted contents: .envrc executes shell code.
+;;
+;; Envrc then supplies the switch environment to project buffers, including
+;; Eshell, without changing other projects' environments. After environment
+;; changes, run `envrc-reload' and restart affected Eglot servers or REPLs.
+;;
+;; This module also sets `neocaml-dune-use-opam-exec' to t, running Dune
+;; commands through "opam exec --". With Envrc supplying the environment,
+;; this wrapper is normally redundant and the option can be nil. It only
+;; affects Dune commands, not Eglot or Eshell.
+;;
+;; For manual switch selection, `opam-switch-mode' provides a menu. Enabling
+;; the mode does not activate a switch; `opam-switch-set-switch' changes the
+;; session-wide environment. Prefer Envrc for separate project environments.
 ;;
 ;; Documentation: <https://neocaml.org/>
 ;; Source: <https://github.com/bbatsov/neocaml>
@@ -63,6 +88,7 @@
 
 ;; _____________________________________________________________________________
 ;;; OPAM SWITCH MANAGEMENT
+;; <https://github.com/ProofGeneral/opam-switch-mode>
 
 (use-package opam-switch-mode :ensure t
   :after neocaml
