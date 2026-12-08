@@ -826,6 +826,10 @@ Interactively, reload the saved module setup first."
            (eon--warning (format "Failed to load %S: %s"
                                  module (error-message-string err)))))))))
 
+;; Add keybinding to the leader
+(with-eval-after-load 'eon
+  (keymap-set ctl-z-x-map "M" #'eon-load-modules))
+
 ;; Trigger loading of modules
 (eon-load-modules eon-modules)
 
