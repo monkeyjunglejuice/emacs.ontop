@@ -46,20 +46,20 @@
 ;; _____________________________________________________________________________
 ;;; PLANS AND IDEAS
 
-;; MAYBE The loader could be extended to provide additional value, for
-;; instance clean unloading and undefining on the fly for vars, functions and
-;; keybindings introduced by a module; meaning all of that may work without
-;; restarting Emacs.
+;; TODO Since `eon-load-modules' now has got the capability to load modules
+;; newly enabled during runtime, `eon-modulep' is no longer sufficient to
+;; conditionally trigger load/install/enable functionality in related modules,
+;; since `eon-modulep' only checks if a module is listed in `eon-modules'.
 
 ;; TODO Optimize for startup speed (reasonably), but don't lazy-load everything
 ;; per default, as run-time snappiness is more important than immediate startup
 ;; (use emacsclient for fast startup). However, a test has shown that through
 ;; deferred loading, startup-time almost could be cut in half.
 
-;; TODO Since `eon-load-modules' now has got the capability to load modules
-;; newly enabled during runtime, `eon-modulep' is no longer sufficient to
-;; conditionally trigger load/install/enable functionality in related modules,
-;; since `eon-modulep' only checks if a module is listed in `eon-modules'.
+;; MAYBE Explore organizing configuration into composable layers, analogous to
+;; minor mode keymaps, rather than mutation during init. These layers could be
+;; resolved continuously, e.g.register/unregistear features, install/uninstall
+;; packages etc. during runtime.
 
 ;; _____________________________________________________________________________
 ;;; USE-PACKAGE
