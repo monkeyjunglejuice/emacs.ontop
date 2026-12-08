@@ -141,16 +141,14 @@
 ;;; WITH-EDITOR
 ;; <https://github.com/magit/with-editor>
 ;; <https://doc.emacsen.de/with-editor>
-;; Use Emacsclient as the $EDITOR of child processes
-
 ;; In every interactive Ghostel shell, $EDITOR shall ultimately point to the
 ;; Emacs instance containing that Ghostel buffer.
 
-(use-package with-editor :ensure t
-
-  :hook
-
-  (ghostel-pre-spawn . with-editor-export-editor))
+(when (eon-modulep 'eon-with-editor)
+  (use-package with-editor :ensure nil
+    :after ghostel
+    :hook
+    (ghostel-pre-spawn . with-editor-export-editor)))
 
 ;; _____________________________________________________________________________
 (provide 'eon-ghostel)

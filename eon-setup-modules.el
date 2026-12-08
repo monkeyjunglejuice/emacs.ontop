@@ -87,6 +87,7 @@
    ;; eon-tempel                    ; Code snippets and language server support
    ;; eon-todo                      ; Highlight todo keywords in comments
    ;; eon-vertico                   ; Vertical minibuffer completion UI
+   ;; eon-with-editor               ; Emacsclient as $EDITOR of child processes
    ;; eon-yasnippet                 ; Code snippets and language server support
 
    ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
