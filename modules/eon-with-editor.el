@@ -1,4 +1,4 @@
-;;; eon-with-editor.el --- Emacsclient as $EDITOR of child processes -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-with-editor.el --- Use Emacsclient as the $EDITOR of child processes -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.2.0
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
@@ -13,6 +13,12 @@
 
 ;;; Commentary:
 ;;
+;; Set Emacsclient as the $EDITOR for shell commands, Term/ANSI-Term, Eshell
+;; and terminal emulators within Emacs.
+;;
+;; Documentation: <https://doc.emacsen.de/with-editor>
+;; Source: <https://github.com/magit/with-editor>
+;;
 ;;; Code:
 
 (eon-module-metadata
@@ -20,10 +26,7 @@
  :requires  '(eon))
 
 ;; _____________________________________________________________________________
-;;; WIDTH-EDITOR
-;; <https://github.com/magit/with-editor>
-;; <https://doc.emacsen.de/with-editor>
-;; Use Emacsclient as the $EDITOR of child processes
+;;; WITH-EDITOR
 
 (use-package with-editor :ensure t
 
@@ -33,7 +36,7 @@
   ;; current Emacs instance as “the editor”.
   (shell-command-with-editor-mode)
 
-  ;; Remove the duplicate prompt
+  ;; Cosmetics - remove the duplicate prompt from `shell' buffers
   (defun eon-with-editor-export-editor-shell ()
     "Export `$EDITOR' and replace With-Editor's output with a fresh prompt."
     (with-editor-export-editor)
@@ -42,7 +45,7 @@
         (delete-region (point-min) (process-mark process)))
       (comint-simple-send process "")))
 
-  ;; Remove the with-editor output
+  ;; Cosmetics - remove the with-editor output from `term' buffers
   (defun eon-with-editor-export-editor-term ()
     "Export `$EDITOR' and clear With-Editor's setup from Term."
     (with-editor-export-editor)
