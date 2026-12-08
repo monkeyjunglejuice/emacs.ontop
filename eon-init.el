@@ -51,17 +51,6 @@
 ;; keybindings introduced by a module; meaning all of that may work without
 ;; restarting Emacs.
 
-;; MAYBE Enabling/disabling modules shouldn't be done by uncommenting and
-;; commenting. There might be more elegant and sensible ways; must work from
-;; Lisp code and the `customize' UI.
-
-;; MAYBE Generate hooks for all modules automatically, since using
-;; `with-eval-after-load' alone is quite blunt.
-;; As there are:
-;; before-load-hook, after-load-hook, before-unload-hook, after-unload-hook.
-
-;; MAYBE Explore how to further leverage `use-package' regarding modules.
-
 ;; TODO Optimize for startup speed (reasonably), but don't lazy-load everything
 ;; per default, as run-time snappiness is more important than immediate startup
 ;; (use emacsclient for fast startup). However, a test has shown that through
