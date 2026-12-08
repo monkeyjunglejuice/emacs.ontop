@@ -673,7 +673,7 @@ Resolution rules:
 
       (setq ordered (cl-remove-if #'skipped-p (nreverse ordered)))
 
-      ;; Detect conflicts. Conflict policy: no winner, skip all involved.
+      ;; Detect conflicts; conflict policy: no winner, skip all involved.
       (dolist (module ordered)
         (condition-case err
             (dolist (conflict (eon-module-conflicts module))
@@ -761,6 +761,7 @@ Resolution rules:
     (dolist (planned (plist-get resolution :load))
       (eon-module--load planned))))
 
+;; Add keybinding to the leader
 (with-eval-after-load 'eon
   (keymap-set ctl-z-x-map "m" #'eon-load-module))
 
@@ -800,7 +801,7 @@ Interactively, reload the saved module setup first."
          (skipped (plist-get resolution :skipped))
          loaded)
 
-    ;; Report modules skipped by dependency/conflict resolution.
+    ;; Report modules skipped by dependency/conflict resolution
     (dolist (message (eon-module--conflict-messages resolution))
       (eon--warning message))
     (dolist (entry skipped)
