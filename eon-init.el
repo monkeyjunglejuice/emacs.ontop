@@ -56,6 +56,11 @@
 ;; (use emacsclient for fast startup). However, a test has shown that through
 ;; deferred loading, startup-time almost could be cut in half.
 
+;; TODO Since `eon-load-modules' now has got the capability to load modules
+;; newly enabled during runtime, `eon-modulep' is no longer sufficient to
+;; conditionally trigger load/install/enable functionality in related modules,
+;; since `eon-modulep' only checks if a module is listed in `eon-modules'.
+
 ;; _____________________________________________________________________________
 ;;; USE-PACKAGE
 
