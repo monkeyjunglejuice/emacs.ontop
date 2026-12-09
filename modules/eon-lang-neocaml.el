@@ -29,7 +29,7 @@
 ;;
 ;;      layout opam
 ;;
-;; 3. Review .envrc, then run "direnv allow" in the project root.
+;; 3. Review .envrc, then run the `envrc-allow' command in the project root.
 ;;    Authorize only trusted contents: .envrc executes shell code.
 ;;
 ;; Envrc then supplies the switch environment to project buffers, including
@@ -89,7 +89,7 @@
   ;;
   ;; Set this globally or per project via a .dir-locals.el file;
   ;; the REPL reads it when it starts.
-  (neocaml-repl-flavor 'dune-utop)
+  (neocaml-repl-flavor 'ocaml)
 
   :hook
 
@@ -116,6 +116,7 @@
 
 (use-package ocaml-eglot :ensure t
   :after neocaml
+  :diminish ocaml-eglot-mode
   :hook
   (neocaml-base-mode . ocaml-eglot-mode)
   (ocaml-eglot-mode . eglot-ensure))
@@ -129,6 +130,7 @@
 
 (use-package opam-switch-mode :ensure t
   :after neocaml
+  :diminish opam-switch-mode
 
   :config
 
@@ -146,6 +148,7 @@
      ;; Package selection
      "dune"
      "ocaml-lsp-server"
+     "utop"
      "ocamlformat"
      "odoc"
      "omod"))
