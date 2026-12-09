@@ -41,9 +41,10 @@
 ;; this wrapper is normally redundant and the option can be nil. It only
 ;; affects Dune commands, not Eglot or Eshell.
 ;;
-;; For manual switch selection, `opam-switch-mode' provides a menu. Enabling
-;; the mode does not activate a switch; `opam-switch-set-switch' changes the
-;; session-wide environment. Prefer Envrc for separate project environments.
+;; Use `opam-switch-set-switch' for manual/ad-hoc switch selection. It's a
+;; somawhat crude tool, as it changes the Emacs-session-wide Opam environment.
+;; Prefer Envrc for separate project environments and automatic switch
+;; selection.
 ;;
 ;; Documentation: <https://neocaml.org/>
 ;; Source: <https://github.com/bbatsov/neocaml>
@@ -119,7 +120,7 @@
   (ocaml-eglot-mode . eglot-ensure))
 
 ;; _____________________________________________________________________________
-;;; OPAM SWITCH MANAGEMENT
+;;; AD-HOC OPAM SWITCH SELECTION
 ;; <https://github.com/ProofGeneral/opam-switch-mode>
 
 ;; Use the command "M-x opam-switch-set-switch" to select a Opam switch for the
@@ -127,32 +128,31 @@
 
 (use-package opam-switch-mode :ensure t
   :after neocaml
-  :hook
-  (neocaml-base-mode . opam-switch-mode)
+
+  :config
+
+  ;; Install basic package selection via Opam
+  (defun eon-opam-switch-install-packages ()
+    "Install basic package selection for editor support and development."
+    (interactive)
+    (message (concat "Opam: installing packages for switch: "
+                     (opam-switch--get-current-switch)))
+    (start-process
+     "opam install"       ; Emacs process name
+     "*opam install*"     ; Emacs output buffer
+     "opam" "install"     ; Shell command
+     "--yes"              ; Answer "yes" to all questions
+     ;; Package selection
+     "dune"
+     "ocaml-lsp-server"
+     "ocamlformat"
+     "odoc"
+     "omod"))
+
   :bind
+
   (:map eon-localleader-neocaml-base-map
         ("s" . opam-switch-set-switch)))
-
-;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-;;; - Install basic packages with Opam
-
-;; Install basic package selection via Opam
-(defun eon-opam-switch-install-packages ()
-  "Install basic package selection for editor support and development."
-  (interactive)
-  (message (concat "Opam: installing packages for switch: "
-                   (opam-switch--get-current-switch)))
-  (start-process
-   "opam install"       ; Emacs process name
-   "*opam install*"     ; Emacs output buffer
-   "opam" "install"     ; Shell command
-   "--yes"              ; Answer "yes" to all questions
-   ;; Package selection
-   "dune"
-   "ocaml-lsp-server"
-   "ocamlformat"
-   "odoc"
-   "omod"))
 
 ;; _____________________________________________________________________________
 ;;; AUTO-INDENTATION
