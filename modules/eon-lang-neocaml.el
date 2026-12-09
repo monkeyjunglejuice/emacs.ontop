@@ -1,6 +1,6 @@
 ;;; eon-lang-neocaml.el --- OCaml -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -41,10 +41,8 @@
 ;; this wrapper is normally redundant and the option can be nil. It only
 ;; affects Dune commands, not Eglot or Eshell.
 ;;
-;; Use `opam-switch-set-switch' for manual/ad-hoc switch selection. It's a
-;; somawhat crude tool, as it changes the Emacs-session-wide Opam environment.
-;; Prefer Envrc for separate project environments and automatic switch
-;; selection.
+;; Use `opam-switch-set-switch' for manual/ad-hoc switch selection.
+;; Prefer Envrc for automatic switch selection.
 ;;
 ;; Documentation: <https://neocaml.org/>
 ;; Source: <https://github.com/bbatsov/neocaml>
@@ -89,9 +87,9 @@
   ;;
   ;; - dune-utop: dune utop for the current dune project, run from its root
   ;;
-  ;; Set this globally or per project via a .dir-locals.el file; the REPL reads
-  ;; it when it starts.
-  (neocaml-repl-flavor 'ocaml)
+  ;; Set this globally or per project via a .dir-locals.el file;
+  ;; the REPL reads it when it starts.
+  (neocaml-repl-flavor 'dune-utop)
 
   :hook
 
@@ -126,8 +124,8 @@
 ;;; AD-HOC OPAM SWITCH SELECTION
 ;; <https://github.com/ProofGeneral/opam-switch-mode>
 
-;; Use the command "M-x opam-switch-set-switch" to select a Opam switch for the
-;; whole Emacs session. Prefer Envrc for separate project environments.
+;; Use the command "M-x opam-switch-set-switch" to select a Opam switch
+;; manually. Prefer Envrc for automatic project environment selection.
 
 (use-package opam-switch-mode :ensure t
   :after neocaml
