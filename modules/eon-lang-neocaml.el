@@ -152,6 +152,10 @@
      "odoc"
      "omod"))
 
+  :hook
+
+  (neocaml-base-mode . opam-switch-mode)
+
   :bind
 
   (:map eon-localleader-neocaml-base-map
