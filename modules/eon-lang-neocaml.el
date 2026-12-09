@@ -80,14 +80,17 @@
 
   :custom
 
-  ;; Set which OCaml toplevel neocaml-repl launches.
-  ;; - ocaml: the standard ocaml toplevel, using neocaml-repl-program-name
-  ;; and neocaml-repl-program-args (recommended in Emacs);
+  ;; Set which OCaml toplevel neocaml-repl launches:
+  ;;
+  ;; - ocaml: the standard ocaml toplevel, using neocaml-repl-program-name and
+  ;;          neocaml-repl-program-args (recommended in Emacs);
+  ;;
   ;; - utop: the utop toplevel;
-  ;; - dune-utop: dune utop for the current dune project, run from its
-  ;; root and following `neocaml-dune-program' and `neocaml-dune-use-opam-exec';
-  ;; Set this globally or per project via a .dir-locals.el file;
-  ;; the REPL reads it when it starts.
+  ;;
+  ;; - dune-utop: dune utop for the current dune project, run from its root
+  ;;
+  ;; Set this globally or per project via a .dir-locals.el file; the REPL reads
+  ;; it when it starts.
   (neocaml-repl-flavor 'ocaml)
 
   :hook
