@@ -8,10 +8,9 @@
 ;;
 ;; --> 1. Enable or disable modules below by uncommenting and commenting.
 ;;     2. Save the file.
-;;     3. Run "M-x eon-load-modules" to read the saved selection and load new
+;;     3. Run "<leader> x M" to read the saved selection and load the new
 ;;        modules. Restart Emacs to remove or replace already loaded modules.
-;;
-;;     You can also load single modules via "<leader> x m".
+;;        You can also load single modules at runtime via "<leader> x m".
 ;;
 ;; --> Documentation lives in the module files. To learn more, place the cursor
 ;;     on a module name below and do "<leader> f ." to visit a module file.
