@@ -1,6 +1,6 @@
 ;;; eon-lang-haskell.el --- Haskell -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -150,7 +150,7 @@
 ;;; HOOGLE FRONTEND
 ;; <https://codeberg.org/rahguzar/consult-hoogle>
 
-(when (eon-modulep 'eon-consult)
+(with-eval-after-load 'eon-consult
   (use-package consult-hoogle :ensure t
 
     :bind

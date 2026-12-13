@@ -1,6 +1,6 @@
 ;;; eon-icons.el --- Icons everywhere -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -45,7 +45,7 @@
 
 ;; Dired
 ;; <https://github.com/rainstormstudio/nerd-icons-dired>
-(when (eon-modulep 'eon-dired)
+(with-eval-after-load 'eon-dired
   (use-package nerd-icons-dired :ensure t
     :after dired
     :diminish
@@ -69,14 +69,14 @@
 
 ;; Marginalia
 ;; <https://github.com/rainstormstudio/nerd-icons-completion>
-(when (eon-modulep 'eon-marginalia)
+(with-eval-after-load 'eon-marginalia
   (use-package nerd-icons-completion :ensure t
     :hook
     (marginalia-mode #'nerd-icons-completion-marginalia-setup)))
 
 ;; Corfu
 ;; <https://github.com/LuigiPiucco/nerd-icons-corfu>
-(when (eon-modulep 'eon-corfu)
+(with-eval-after-load 'eon-corfu
   (use-package nerd-icons-corfu :ensure t
     :config
     (eon-add-to-list* 'corfu-margin-formatters
@@ -84,7 +84,7 @@
 
 ;; Treemacs
 ;; <https://github.com/rainstormstudio/treemacs-nerd-icons>
-(when (eon-modulep 'eon-treemacs)
+(with-eval-after-load 'eon-treemacs
   (use-package treemacs-nerd-icons :ensure t
     :config
     (treemacs-nerd-icons-config)))

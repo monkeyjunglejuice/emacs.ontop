@@ -1,6 +1,6 @@
 ;;; eon-embark.el --- Minibuffer actions and context menu -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.0.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -48,7 +48,7 @@
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; VERTICO INTEGRATION
 
-(when (eon-modulep 'eon-vertico)
+(with-eval-after-load 'eon-vertico
 
   (use-package embark :ensure t
     :after vertico
@@ -71,7 +71,7 @@
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; CONSULT INTEGRATION
 
-(when (eon-modulep 'eon-consult)
+(with-eval-after-load 'eon-consult
 
   (use-package embark-consult :ensure t
     :after consult

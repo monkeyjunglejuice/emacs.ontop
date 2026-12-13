@@ -1,6 +1,6 @@
 ;;; eon-consult.el --- Navigation and search -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -255,7 +255,7 @@
 ;; _____________________________________________________________________________
 ;;; CONSULT-FLYCHECK
 
-(when (eon-modulep 'eon-flycheck)
+(with-eval-after-load 'eon-flycheck
   (use-package consult-flycheck :ensure t
     :after consult
     :bind

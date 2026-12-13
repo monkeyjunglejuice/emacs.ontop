@@ -1,6 +1,6 @@
 ;;; eon-ghostel.el --- Terminal emulator powered by libghostty -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.2
+;; Version: 2.0.3
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -119,7 +119,7 @@
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; EVIL INTEGRATION
 
-(when (eon-modulep 'eon-evil)
+(with-eval-after-load 'eon-evil
   (use-package evil-ghostel :ensure t
     :after (ghostel evil)
     :hook
@@ -129,7 +129,7 @@
 ;;; MEOW INTEGRATION
 ;; <https://github.com/dakra/meow-ghostel>
 
-(when (eon-modulep 'eon-meow)
+(with-eval-after-load 'eon-meow
   (use-package meow-ghostel
     :vc (:url "https://github.com/dakra/meow-ghostel"
               :rev :newest)
@@ -144,7 +144,7 @@
 ;; In every interactive Ghostel shell, $EDITOR shall ultimately point to the
 ;; Emacs instance containing that Ghostel buffer.
 
-(when (eon-modulep 'eon-with-editor)
+(with-eval-after-load 'eon-with-editor
   (use-package with-editor :ensure nil
     :after ghostel
     :hook

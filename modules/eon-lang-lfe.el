@@ -1,6 +1,6 @@
 ;;; eon-lang-lfe.el --- Lisp Flavoured Erlang -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -39,7 +39,7 @@
 ;; <https://github.com/Fuco1/smartparens>
 ;; <https://smartparens.readthedocs.io/en/latest/>
 
-(when (eon-modulep 'eon-smartparens)
+(with-eval-after-load 'eon-smartparens
   (use-package smartparens :ensure t
     :config
     ;; As of version 20240713.1002, smartparens doesn't recognize LFE as a Lisp,
@@ -51,7 +51,7 @@
 ;;; AUTO-INDENTATION
 
 ;; Enable `aggressive-indent-mode' per major mode
-(when (eon-modulep 'eon-indent)
+(with-eval-after-load 'eon-indent
   (use-package aggressive-indent :ensure t
     :hook
     (lfe-mode . aggressive-indent-mode)))

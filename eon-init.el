@@ -46,11 +46,6 @@
 ;; _____________________________________________________________________________
 ;;; PLANS AND IDEAS
 
-;; TODO Since `eon-load-modules' now has got the capability to load modules
-;; newly enabled during runtime, `eon-modulep' is no longer sufficient to
-;; conditionally trigger load/install/enable functionality in related modules,
-;; since `eon-modulep' only checks if a module is listed in `eon-modules'.
-
 ;; TODO Optimize for startup speed (reasonably), but don't lazy-load everything
 ;; per default, as run-time snappiness is more important than immediate startup
 ;; (use emacsclient for fast startup). However, a test has shown that through
@@ -115,12 +110,6 @@ The value always ends with a directory separator.")
   "List of built-in and user EON modules (features) to load.
 Each element is a symbol naming an Emacs feature. Edit
 `eon-setup-modules.el' to change the startup selection.")
-
-(defun eon-modulep (module-name)
-  "Return non-nil if MODULE-NAME is in `eon-modules'.
-This does not indicate whether MODULE-NAME is already loaded;
-for that, use `featurep'."
-  (memq module-name eon-modules))
 
 ;; _____________________________________________________________________________
 ;;; USER DIRECTORY

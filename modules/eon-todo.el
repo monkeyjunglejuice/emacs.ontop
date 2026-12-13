@@ -1,6 +1,6 @@
 ;;; eon-todo.el --- Highlight todo keywords in comments -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -30,7 +30,7 @@
   (:map ctl-z-i-map
         ("t" . #'hl-todo-insert)))
 
-(when (eon-modulep 'eon-consult)
+(with-eval-after-load 'eon-consult
   (use-package consult-todo :ensure t
     :after (hl-todo consult)
     :bind

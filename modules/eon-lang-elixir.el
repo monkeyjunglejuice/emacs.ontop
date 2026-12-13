@@ -1,6 +1,6 @@
 ;;; eon-lang-elixir.el --- Elixir -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.0.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -175,7 +175,7 @@ configuration or restarting applications."
 ;;
 ;; Then run 'mix deps.get' and 'mix credo'
 
-(when (eon-modulep 'eon-flycheck)
+(with-eval-after-load 'eon-flycheck
   (use-package flycheck-credo :ensure t
     :custom
     (flycheck-elixir-credo-strict t)
@@ -197,7 +197,7 @@ configuration or restarting applications."
 ;;; AUTO-INDENTATION
 
 ;; Enable `aggressive-indent-mode' per major mode
-(when (eon-modulep 'eon-indent)
+(with-eval-after-load 'eon-indent
   (use-package aggressive-indent :ensure t
     :hook
     (elixir-ts-mode . aggressive-indent-mode)))
