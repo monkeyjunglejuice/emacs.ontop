@@ -1,6 +1,6 @@
 ;;; eon-lang-web.el --- HTML/CSS editing -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.0.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -78,30 +78,29 @@
 ;; _____________________________________________________________________________
 ;;; FLYMAKE SYNTAX-CHECKER / LINTER
 
-(unless (memq 'eon-flycheck eon-modules)
-  ;; <https://www.gnu.org/software/emacs/manual/html_mono/flymake.html>
-  (use-package flymake :ensure nil
-    ;; Syntax checkers don't work with web-mode, but the other modes. Install the
-    ;; linter via: `npm install -g stylelint stylelint-config-standard'
-    :hook
-    (( html-mode html-ts-mode
-       css-mode css-ts-mode
-       js-mode js-ts-mode) . flymake-mode))
+;; <https://www.gnu.org/software/emacs/manual/html_mono/flymake.html>
+(use-package flymake :ensure nil
+  ;; Syntax checkers don't work with web-mode, but the other modes. Install the
+  ;; linter via: `npm install -g stylelint stylelint-config-standard'
+  :hook
+  (( html-mode html-ts-mode
+     css-mode css-ts-mode
+     js-mode js-ts-mode) . flymake-mode))
 
-  ;; <https://github.com/purcell/flymake-css>
-  ;; Install the linter via `npm install -g csslint'
-  (use-package flymake-css :ensure t
-    :defer t
-    :custom
-    (flymake-css-lint-command "csslint")
-    :hook
-    ((css-mode css-ts-mode) . flymake-css-load))
+;; <https://github.com/purcell/flymake-css>
+;; Install the linter via `npm install -g csslint'
+(use-package flymake-css :ensure t
+  :defer t
+  :custom
+  (flymake-css-lint-command "csslint")
+  :hook
+  ((css-mode css-ts-mode) . flymake-css-load))
 
-  ;; <https://github.com/orzechowskid/flymake-eslint>
-  (use-package flymake-eslint :ensure t
-    :defer t
-    :hook
-    ((js-mode js-ts-mode) . flymake-eslint-enable)))
+;; <https://github.com/orzechowskid/flymake-eslint>
+(use-package flymake-eslint :ensure t
+  :defer t
+  :hook
+  ((js-mode js-ts-mode) . flymake-eslint-enable))
 
 ;; _____________________________________________________________________________
 ;;; AUTO-INDENTATION

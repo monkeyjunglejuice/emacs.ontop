@@ -1,6 +1,6 @@
 ;;; eon-consult.el --- Navigation and search -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.0.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -43,6 +43,14 @@
 
   ;; Let Consult replace the *Completions* buffer and provide code completion
   (setq-default completion-in-region-function #'consult-completion-in-region)
+
+  (defun eon-consult-diagnostics ()
+    "Show diagnostics using the current buffer's active checker."
+    (interactive)
+    (call-interactively
+     (if (bound-and-true-p flycheck-mode)
+         #'consult-flycheck
+       #'consult-flymake)))
 
   ;; Grep
   (defalias 'eon-consult-grep
@@ -166,7 +174,7 @@
 
    ;; Leader -> Code
    :map ctl-z-c-map
-   ("e" . consult-flymake)
+   ("e" . eon-consult-diagnostics)
 
    ;; Leader -> Exec
    :map ctl-z-e-map
@@ -257,10 +265,7 @@
 
 (with-eval-after-load 'eon-flycheck
   (use-package consult-flycheck :ensure t
-    :after consult
-    :bind
-    (:map ctl-z-c-map
-          ("e" . consult-flycheck))))
+    :commands consult-flycheck))
 
 ;; _____________________________________________________________________________
 ;;; CONSULT-TODO

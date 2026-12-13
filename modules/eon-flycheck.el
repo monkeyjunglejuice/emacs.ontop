@@ -1,6 +1,6 @@
 ;;; eon-flycheck.el --- Syntax checker alternative -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.0
+;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -32,18 +32,22 @@
   (defun eon-flycheck--enabling-p (cur arg)
     "Return non-nil if the mode should enable given CUR and ARG.
 CUR is the current mode state (non-nil means enabled).
-ARG is the raw prefix arg: nil toggles, >0 enables, <=0 disables.")
+ARG follows the calling convention of `define-minor-mode'."
+    (pcase arg
+      ('toggle (not cur))
+      ((pred integerp) (> arg 0))
+      (_ t)))
 
   (defun eon-flycheck--prefer (orig &optional arg)
-    "Prefer Flycheck on auto-enable, then call ORIG with ARG.
+    "Call ORIG with ARG, then prefer automatically enabled Flycheck.
 ORIG is the advised `flycheck-mode'. ARG is the prefix arg.
-If enabling non-interactively while Flymake is on, disable Flymake."
-    (when (and (not (called-interactively-p 'interactive))
-               (eon-flycheck--enabling-p
-                (bound-and-true-p flycheck-mode) arg)
-               (bound-and-true-p flymake-mode))
-      (flymake-mode -1))
-    (funcall orig arg))
+Disable Flymake only after Flycheck has enabled successfully."
+    (let ((automatic (not (called-interactively-p 'interactive))))
+      (prog1 (funcall orig arg)
+        (when (and automatic
+                   (bound-and-true-p flycheck-mode)
+                   (bound-and-true-p flymake-mode))
+          (flymake-mode -1)))))
 
   (defun eon-flymake--yield (orig &optional arg)
     "Make Flymake yield to Flycheck on auto-enable.
@@ -56,8 +60,6 @@ If enabling non-interactively while Flycheck is on, skip enabling."
         nil
       (funcall orig arg)))
 
-  :config
-
   (defun eon-flycheck-elisp-maybe ()
     "Conditionally enable `flycheck-mode' for Emacs Lisp.
 Don't enable in:
@@ -66,6 +68,8 @@ Don't enable in:
     (when (and buffer-file-name
                (not (derived-mode-p 'lisp-interaction-mode)))
       (flycheck-mode 1)))
+
+  :commands flycheck-mode
 
   :init
 
@@ -86,7 +90,7 @@ Don't enable in:
   :custom
   (flycheck-eglot-exclusive nil)
   :config
-  (global-flycheck-eglot-mode))
+  (global-flycheck-eglot-mode 1))
 
 ;; _____________________________________________________________________________
 (provide 'eon-flycheck)
