@@ -79,6 +79,18 @@
 ;; `eon-theme-modus-set-chroma' must be available wether the mode is enabled or
 ;; not.
 
+;; TODO The main background color(s) `bg-main' should be set explicitly for each
+;; Modus theme variant, because slightly different colors could make sense for
+;; each theme variant. Therefore we'll need a custom variable with an alist that
+;; holds the theme names as the keys, and the hex background color values. But
+;; there's a problem: the Modus themes use various background colors for
+;; different cases, e.g. Org mode sourche code boxes, diffs and so on.
+;; Specifying all of these alternative background colors is impractical; so
+;; they should be adjusted dynamically, in relation to the manually specified
+;; main background color and the dimmed foreground colors.
+;; `eon-modus-dim-chroma-palette' dims and adjusts chroma for the whole color
+;; palette, so we'll need to split that up and do it selectively
+
 (use-package emacs
 
   :init
@@ -99,7 +111,19 @@
 0.75  Substantial chroma preservation
 1.00  Maximum possible chroma preservation."
     :group 'eon-theme modus)
-  
+
+  (defcustom eon-theme-modus-background-colors
+    '((modus-operandi              . "#aaaaaa")
+      (modus-operandi-tinted       . "#bbbbbb")
+      (modus-operandi-deuteranopia . "#cccccc")
+      (modus-operandi-tritanopia   . "#dddddd")
+      (modus-vivendi               . "#eeeeee")
+      (modus-vivendi-tinted        . "#ffffff")
+      (modus-vivendi-deuteranopia  . "#000000")
+      (modus-vivendi-tritanopia    . "#111111"))
+    "Less contrasting `bg-main' for all Modus theme variants."
+    :group 'eon-theme-modus)
+
   ;; The version of the Modus themes that is included in Emacs cannot use the
   ;; standard `require' that `use-package' calls internally. This is because the
   ;; built-in themes are not included in the `load-path'. The `require-theme'
