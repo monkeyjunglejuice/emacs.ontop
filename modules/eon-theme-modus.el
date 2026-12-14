@@ -70,7 +70,13 @@
 
 ;; The modus theme overrides/settings from `modules/eon.el' don't get picked up.
 ;; Cleanly applying the settings has probably something to do with the loading
-;; order, as usual.
+;; order. The variable with the overrides/settings is
+;; `modus-themes-common-palette-overrides'.
+
+;; Integration with the theme switcher in `eon.el': Probably enable/disable the
+;; tweaks with a global minor and the `eon-theme-dark-pre-load-hook' and
+;; `eon-theme-light-pre-load-hook' since the overrides must happen before the
+;; theme loads. Mode name: `eon-theme-modus-adjust-colors-mode'.
 
 (use-package emacs
 
