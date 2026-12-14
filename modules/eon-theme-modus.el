@@ -68,6 +68,10 @@
 ;; the curently active Modus theme for the adjustment to take effect. The
 ;; defcustom includes a setter who does that.
 
+;; The modus theme overrides/settings from `modules/eon.el' don't get picked up.
+;; Cleanly applying the settings has probably something to do with the loading
+;; order, as usual.
+
 (use-package emacs
 
   :init
