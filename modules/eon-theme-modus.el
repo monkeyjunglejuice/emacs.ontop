@@ -1,0 +1,154 @@
+;;; eon-theme-modus.el --- Tweaks for the built-in Modus themes -*- lexical-binding: t; no-byte-compile: t; -*-
+
+;; Version: 2.0.0
+;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
+;; Package-Requires: ((emacs "30.1")
+;;                    (use-package "2.4.6"))
+;; Keywords: eon config convenience themes
+;; Author: Dan Dee <monkeyjunglejuice@pm.me>
+;; Maintainer: Dan Dee <monkeyjunglejuice@pm.me>
+;; This file is not part of GNU Emacs.
+;; SPDX-License-Identifier: GPL-3.0-or-later
+;; Copyright (C) 2021-2026 Dan Dee
+
+;;; Commentary:
+;;
+;; The Modus themes provide a collection of highly accessible, extensive, and
+;; fully customisable themes, conforming with the highest standard for colour
+;; contrast between background and foreground values (WCAG AAA).
+;;
+;; Light variants:
+;; 'modus-operandi
+;; 'modus-operandi-tinted
+;; 'modus-operandi-deuteranopia
+;; 'modus-operandi-tritanopia
+;;
+;; Dark variants:
+;; 'modus-vivendi
+;; 'modus-vivendi-tinted
+;; 'modus-vivendi-deuteranopia
+;; 'modus-vivendi-tritanopia
+;;
+;; The ultra high contrast may has its downsides for certain surroundings, so
+;; this module provides some tweaks to reduce the glare.
+;;
+;; Example how to set the theme variants and apply the tweaks in your
+;; eon-personal.el or init.el:
+;;
+;; (setopt eon-theme-light 'modus-operandi-tinted
+;;         eon-theme-dark 'modus-vivendi-tinted
+;;         eon-theme-variant-default 'light)
+;;
+;; (eon-theme-load-default)
+;;
+;; Manual: <https://protesilaos.com/emacs/modus-themes>
+;; Changelog: <https://protesilaos.com/emacs/modus-themes-changelog>
+;; Source: <https://github.com/protesilaos/modus-themes>
+;;
+;;; Code:
+
+(eon-module-metadata
+ :conflicts '()
+ :requires  '(eon))
+
+;; _____________________________________________________________________________
+;;; MODUS THEMES
+
+;; TODO
+
+;; - Set the FACTOR for the currently active modus theme interactively via
+;; `eon-theme-modus-dim-colors' to the default FACTOR value, specified
+;; in the custom variable `eon-theme-modus-dim-value'. The command reloads
+;; the currently active Modus theme for the adjustment to take effect. The
+;; defcustom includes a setter who does that.
+
+;; - Set the RETENTION for the currently active modus theme interactively via
+;; `eon-theme-modus-set-chroma' to the default RETENTION value, specified in
+;; the custom variable `eon-theme-modus-chroma-value'. The command reloads
+;; the curently active Modus theme for the adjustment to take effect. The
+;; defcustom includes a setter who does that.
+
+(use-package emacs
+
+  :init
+
+  (defgroup eon-theme-modus nil
+    "Tweaking the Modus themes."
+    :group 'eon)
+
+  ;; The version of the Modus themes that is included in Emacs cannot use the
+  ;; standard `require' that `use-package' calls internally. This is because the
+  ;; built-in themes are not included in the `load-path'. The `require-theme'
+  ;; function must be used instead.
+  (require-theme 'modus-themes)
+
+  (defun eon-modus-dim-chroma-palette (palette factor retention)
+    "Dim RGB colors in PALETTE by FACTOR while preserving chroma.
+RETENTION controls how much lost RGB chroma is restored, from 0 to 1.
+Return palette overrides without changing semantic mappings.
+
+Chroma retention:
+0.00  Uniform dimming without chroma compensation
+0.25  Subtle chroma compensation
+0.50  Moderate chroma compensation
+0.75  Substantial chroma preservation
+1.00  Maximum possible chroma preservation."
+    (mapcar
+     (pcase-lambda (`(,name ,value))
+       ;; Parse RGB values independently of the selected frame to avoid
+       ;; display-dependent color approximation during Emacs startup.
+       (let* ((rgb (mapcar (lambda (component)
+                             (/ component 65535.0))
+                           (color-values-from-color-spec value)))
+              (peak (apply #'max rgb))
+              (chroma (- peak (apply #'min rgb)))
+              (dimmed-peak (* peak factor))
+              ;; Restore chroma within the available RGB range,
+              ;; preserving neutral colors and avoiding clipping.
+              (chroma-factor
+               (if (zerop chroma)
+                   factor
+                 (min (+ factor (* retention (- 1.0 factor)))
+                      (/ dimmed-peak chroma)))))
+         (list name
+               (apply #'color-rgb-to-hex
+                      (append
+                       (mapcar
+                        (lambda (component)
+                          (- dimmed-peak
+                             (* chroma-factor (- peak component))))
+                        rgb)
+                       '(2))))))
+     ;; Transform concrete RGB values only, leaving semantic color
+     ;; mappings and special symbolic values untouched.
+     (seq-filter (lambda (entry) (stringp (cadr entry)))
+                 palette)))
+
+  :config
+
+  ;; All customizations must be evaluated before loading the theme.
+  ;; Reload the theme for new customizations to take effect.
+
+  (setopt modus-vivendi-palette-overrides
+          `((bg-main "#101010")
+            ,@(eon-modus-dim-chroma-palette
+               modus-themes-vivendi-palette 0.82 0.75)))
+
+  (setopt modus-vivendi-deuteranopia-palette-overrides
+          `((bg-main "#101010")
+            ,@(eon-modus-dim-chroma-palette
+               modus-themes-vivendi-deuteranopia-palette 0.82 0.75)))
+
+  (setopt modus-vivendi-tritanopia-palette-overrides
+          `((bg-main "#101010")
+            ,@(eon-modus-dim-chroma-palette
+               modus-themes-vivendi-tritanopia-palette 0.82 0.75)))
+
+  (setopt modus-vivendi-tinted-palette-overrides
+          `((bg-main "#0d0e1c")
+            ,@(eon-modus-dim-chroma-palette
+               modus-themes-vivendi-tinted-palette 0.82 0.75))))
+
+;; _____________________________________________________________________________
+(provide 'eon-theme-modus)
+;;; eon-theme-modus.el ends here
