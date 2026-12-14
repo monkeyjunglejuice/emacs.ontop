@@ -134,6 +134,7 @@
 ;; Allows Eshell to use Ghostel for visual commands
 
 (use-package ghostel-eshell :ensure nil
+  :after (ghostel eshell)
   :hook
   (eshell-load . ghostel-eshell-visual-command-mode))
 
