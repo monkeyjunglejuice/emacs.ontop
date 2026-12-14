@@ -76,7 +76,10 @@
 ;; Integration with the theme switcher in `eon.el': Probably enable/disable the
 ;; tweaks with a global minor and the `eon-theme-dark-pre-load-hook' and
 ;; `eon-theme-light-pre-load-hook' since the overrides must happen before the
-;; theme loads. Mode name: `eon-theme-modus-adjust-colors-mode'.
+;; theme loads. Minor mode name: `eon-theme-modus-adjust-colors-mode'. The
+;; interactive commands `eon-theme-modus-dim-colors' and
+;; `eon-theme-modus-set-chroma' must be available wether the mode is enabled or
+;; not.
 
 (use-package emacs
 
