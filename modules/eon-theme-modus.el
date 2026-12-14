@@ -110,7 +110,7 @@
 0.50  Moderate chroma compensation
 0.75  Substantial chroma preservation
 1.00  Maximum possible chroma preservation."
-    :group 'eon-theme modus)
+    :group 'eon-theme-modus)
 
   (defcustom eon-theme-modus-background-colors
     '((modus-operandi              . "#aaaaaa")
