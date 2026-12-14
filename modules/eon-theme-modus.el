@@ -54,27 +54,25 @@
 ;; _____________________________________________________________________________
 ;;; MODUS THEMES
 
-;; TODO
+;; TODO Set the FACTOR for the currently active modus theme interactively via
+;; `eon-theme-modus-dim-colors' to the default FACTOR value, specified in the
+;; custom variable `eon-theme-modus-dim-value'. The command reloads the
+;; currently active Modus theme for the adjustment to take effect. The defcustom
+;; includes a setter who does that.
 
-;; - Set the FACTOR for the currently active modus theme interactively via
-;; `eon-theme-modus-dim-colors' to the default FACTOR value, specified
-;; in the custom variable `eon-theme-modus-dim-value'. The command reloads
-;; the currently active Modus theme for the adjustment to take effect. The
-;; defcustom includes a setter who does that.
+;; TODO Set the RETENTION for the currently active modus theme interactively via
+;; `eon-theme-modus-set-chroma' to the default RETENTION value, specified in the
+;; custom variable `eon-theme-modus-chroma-value'. The command reloads the
+;; curently active Modus theme for the adjustment to take effect. The defcustom
+;; includes a setter who does that.
 
-;; - Set the RETENTION for the currently active modus theme interactively via
-;; `eon-theme-modus-set-chroma' to the default RETENTION value, specified in
-;; the custom variable `eon-theme-modus-chroma-value'. The command reloads
-;; the curently active Modus theme for the adjustment to take effect. The
-;; defcustom includes a setter who does that.
-
-;; The modus theme overrides/settings from `modules/eon.el' don't get picked up.
-;; Cleanly applying the settings has probably something to do with the loading
-;; order. The variable with the overrides/settings is
+;; TODO The modus theme overrides/settings from `modules/eon.el' don't get
+;; picked up. Cleanly applying the settings has probably something to do with
+;; the loading order. The variable with the overrides/settings is
 ;; `modus-themes-common-palette-overrides'.
 
-;; Integration with the theme switcher in `eon.el': Probably enable/disable the
-;; tweaks with a global minor and the `eon-theme-dark-pre-load-hook' and
+;; TODO Integration with the theme switcher in `eon.el': Probably enable/disable
+;; the tweaks with a global minor and the `eon-theme-dark-pre-load-hook' and
 ;; `eon-theme-light-pre-load-hook' since the overrides must happen before the
 ;; theme loads. Minor mode name: `eon-theme-modus-adjust-colors-mode'. The
 ;; interactive commands `eon-theme-modus-dim-colors' and
