@@ -56,13 +56,13 @@
 
 ;; TODO Set the FACTOR for the currently active modus theme interactively via
 ;; `eon-theme-modus-dim-colors' to the default FACTOR value, specified in the
-;; custom variable `eon-theme-modus-dim-value'. The command reloads the
+;; custom variable `eon-theme-modus-dim-factor'. The command reloads the
 ;; currently active Modus theme for the adjustment to take effect. The defcustom
 ;; includes a setter who does that.
 
 ;; TODO Set the RETENTION for the currently active modus theme interactively via
 ;; `eon-theme-modus-set-chroma' to the default RETENTION value, specified in the
-;; custom variable `eon-theme-modus-chroma-value'. The command reloads the
+;; custom variable `eon-theme-modus-chroma-retention'. The command reloads the
 ;; curently active Modus theme for the adjustment to take effect. The defcustom
 ;; includes a setter who does that.
 
@@ -87,6 +87,19 @@
     "Tweaking the Modus themes."
     :group 'eon)
 
+  (defcustom eon-theme-modus-dim-factor 0.82
+    "The lower the factor, the darker."
+    :group 'eon-theme-modus)
+
+  (defcustom eon-theme-modus-chroma-retention 0.75
+    "Lower: less chroma preservation; higher: preserve more chroma.
+0.00  Uniform dimming without chroma compensation
+0.25  Subtle chroma compensation
+0.50  Moderate chroma compensation
+0.75  Substantial chroma preservation
+1.00  Maximum possible chroma preservation."
+    :group 'eon-theme modus)
+  
   ;; The version of the Modus themes that is included in Emacs cannot use the
   ;; standard `require' that `use-package' calls internally. This is because the
   ;; built-in themes are not included in the `load-path'. The `require-theme'
