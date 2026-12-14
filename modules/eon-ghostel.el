@@ -89,10 +89,29 @@
   (advice-add 'ghostel--tramp-shell-spec
               :around #'eon-ghostel-tramp-shell-spec)
 
-  ;; Don't pass "<escape>" to the terminal in `semi-char-mode'.
-  ;; To send ESC, use "C-q ESC" instead.
-  (setopt ghostel-keymap-exceptions
-          (eon-adjoin ghostel-keymap-exceptions "<escape>"))
+  ;; God mode integration: Don't pass "<escape>" to the terminal in
+  ;; semi-char-mode, because it's reserved for `eon-god-local-mode-activate'.
+  ;; Use "C-c e" or "C-q ESC" instead.
+  (when (eq (keymap-lookup (current-global-map) "<escape>")
+            'eon-god-local-mode-activate)
+    (setopt ghostel-keymap-exceptions
+            (eon-adjoin ghostel-keymap-exceptions "<escape>")))
+
+  ;; "M-o" is reserved for `other-window' by `eon.el'.
+  (when (commandp (keymap-lookup (current-global-map) "M-o"))
+    (setopt ghostel-keymap-exceptions
+            (eon-adjoin ghostel-keymap-exceptions "M-o")))
+
+  (defun eon-ghostel-send-esc ()
+    "Send the Escape key directly to the Ghostel terminal."
+    (interactive)
+    (ghostel-send-key "escape"))
+
+  (defun eon-ghostel-send-double-esc ()
+    "Send two Escape keys directly to the Ghostel terminal."
+    (interactive)
+    (ghostel-send-key "escape")
+    (ghostel-send-key "escape"))
 
   :hook
 
@@ -102,7 +121,9 @@
 
   (:map ghostel-mode-map
         ;; Send next key directly to the terminal, regardless Emacs keybindings
-        ("C-q" . ghostel-send-next-key))
+        ("C-q" . ghostel-send-next-key)
+        ("C-c e" . eon-ghostel-send-esc)
+        ("C-c E" . eon-ghostel-send-double-esc))
   (:map ctl-z-e-map
         ;; Set Ghostel as the default terminal emulator
         ("t" . ghostel)
