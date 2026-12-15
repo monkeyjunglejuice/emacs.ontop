@@ -99,11 +99,11 @@
     "Tweaking the Modus themes."
     :group 'eon)
 
-  (defcustom eon-theme-modus-dim-factor 0.82
+  (defcustom eon-theme-modus-dim-factor 0.77
     "The lower the factor, the darker."
     :group 'eon-theme-modus)
 
-  (defcustom eon-theme-modus-chroma-retention 0.75
+  (defcustom eon-theme-modus-chroma-retention 0.90
     "Lower: less chroma preservation; higher: preserve more chroma.
 0.00  Uniform dimming without chroma compensation
 0.25  Subtle chroma compensation
@@ -180,22 +180,22 @@ Chroma retention:
   (setopt modus-vivendi-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-palette 0.82 0.75)))
+               modus-themes-vivendi-palette 0.77 0.90)))
 
   (setopt modus-vivendi-deuteranopia-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-deuteranopia-palette 0.82 0.75)))
+               modus-themes-vivendi-deuteranopia-palette 0.77 0.90)))
 
   (setopt modus-vivendi-tritanopia-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-tritanopia-palette 0.82 0.75)))
+               modus-themes-vivendi-tritanopia-palette 0.77 0.90)))
 
   (setopt modus-vivendi-tinted-palette-overrides
           `((bg-main "#0d0e1c")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-tinted-palette 0.82 0.75))))
+               modus-themes-vivendi-tinted-palette 0.77 0.90))))
 
 ;; _____________________________________________________________________________
 (provide 'eon-theme-modus)
