@@ -43,7 +43,7 @@
   :config
 
   (add-to-list 'eglot-server-programs
-               '(nix-ts-mode . ("nil")))
+               `(nix-ts-mode . ,(eglot-alternatives '("nixd" "nil"))))
 
   :hook
 
