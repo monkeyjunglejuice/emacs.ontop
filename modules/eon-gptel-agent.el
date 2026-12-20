@@ -38,7 +38,7 @@
   :bind
 
   (:map ctl-z-l-map
-        ("a" . gptel-agent)))
+        ("L" . gptel-agent)))
 
 ;; _____________________________________________________________________________
 (provide 'eon-gptel-agent)
