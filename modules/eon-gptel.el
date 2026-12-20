@@ -110,7 +110,7 @@ ENDPOINT."
 
 ;; Put your prompt files in `gptel-prompts-directory' (defaults to
 ;; "~/.emacs.d/prompts"). Whenever files change, gptel-prompts-update refreshes
-;; gptel-directives automatically.
+;; gptel-directives automatically. The directory must exist.
 ;;
 ;; Prompt formats
 ;; Each file in the prompts directory becomes a named directive. The filename
