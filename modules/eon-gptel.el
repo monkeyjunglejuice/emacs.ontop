@@ -36,9 +36,7 @@
 
   (defun eon-gptel-openai-url-parts (api-base-url)
     "Return Gptel connection parts for OpenAI-compatible API-BASE-URL.
-
 API-BASE-URL is the URL prefix preceding the `/v1' API path.
-
 The return value is a list of PROTOCOL, HOST and chat-completions
 ENDPOINT."
     (let* ((url (url-generic-parse-url api-base-url))
