@@ -32,9 +32,9 @@
 (require 'subr-x)
 (require 'url)
 
-(defun eon-openai-list-models (api-base-url)
-  "Return model IDs exposed by OpenAI-compatible API-BASE-URL.
-
+(defun eon-ai-list-models-openai (api-base-url)
+  "Connect to the host and ask the API what models are available.
+Returns model IDs exposed by the OpenAI-compatible API-BASE-URL;
 API-BASE-URL is the URL prefix preceding the `/v1' API path."
   (let ((url
          (concat
