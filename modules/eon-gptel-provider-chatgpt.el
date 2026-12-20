@@ -1,6 +1,6 @@
 ;;; eon-gptel-provider-chatgpt.el --- Gptel preset for ChatGPT provider -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.0.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -13,9 +13,11 @@
 
 ;;; Commentary:
 ;;
-;; This helper module registers a Gptel backend for ChatGPT.
+;; This helper module registers ChatGPT as a provider backend for Gptel.
 ;; ChatGPT Plus or Pro subscription needed (this is different from OpenAI API).
 ;; Authenticate via "M-x gptel-openai-oauth-login".
+;;
+;; - Documentation: <https://github.com/karthink/gptel#openai-chatgpt-pluspro-subscription>
 ;; 
 ;;; Code:
 
@@ -24,21 +26,19 @@
  :requires  '(eon-gptel))
 
 ;; _____________________________________________________________________________
-;;; GPTEL CHATGPT BACKEND
-;; <https://github.com/karthink/gptel>
+;;; CHATGPT BACKEND
 
 (use-package gptel-openai-oauth :ensure nil
   :after gptel
 
   :config
 
-  (gptel-make-openai-oauth "ChatGPT")
-
-  (defun eon-gptel-backend-chatgpt-set-default ()
-    "Set the registered ChatGPT backend as Gptel's default."
+  (defun eon-gptel-provider-chatgpt-setup ()
+    "Setup ChatGPT subscription as a provider backend for `gptel'."
     (interactive)
-    (setopt gptel-backend
-            (gptel-get-backend "ChatGPT"))))
+    (gptel-make-openai-oauth "ChatGPT"))
+
+  (eon-gptel-provider-chatgpt-setup))
 
 ;; _____________________________________________________________________________
 (provide 'eon-gptel-provider-chatgpt)
