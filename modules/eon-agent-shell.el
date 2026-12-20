@@ -30,7 +30,7 @@
 
   :init
 
-  (defvar-keymap ctl-z-a-map :doc "AI Agents")
+  (defvar-keymap ctl-z-a-map :doc "Agent shell")
   (keymap-set ctl-z-map "a" `("Agent" . ,ctl-z-a-map))
 
   (eon-localleader-defkeymap
