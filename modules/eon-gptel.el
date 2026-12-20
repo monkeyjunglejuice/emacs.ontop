@@ -38,6 +38,8 @@
 
   (gptel-default-mode 'org-mode)
 
+  :config
+
   (defun eon-gptel-openai-url-parts (api-base-url)
     "Return Gptel connection parts for OpenAI-compatible API-BASE-URL.
 API-BASE-URL is the URL prefix preceding the `/v1' API path.
