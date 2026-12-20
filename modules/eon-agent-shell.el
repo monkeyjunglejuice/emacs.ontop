@@ -13,8 +13,8 @@
 
 ;;; Commentary:
 ;;
-;; URL: <https://github.com/xenodium/agent-shell>
-;;      <https://xenodium.com/introducing-agent-shell>
+;; Source: <https://github.com/xenodium/agent-shell>
+;; Blog: <https://xenodium.com/introducing-agent-shell>
 ;;
 ;;; Code:
 
