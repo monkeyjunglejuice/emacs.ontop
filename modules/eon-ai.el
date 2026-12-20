@@ -20,6 +20,13 @@
  :requires  '(eon))
 
 ;; _____________________________________________________________________________
+;;; CUSTOMIZATION GROUP
+
+(defgroup eon-ai nil
+  "LLM/AI-related customization options."
+  :group 'eon)
+
+;; _____________________________________________________________________________
 ;;; OPENAI-COMPATIBLE APIS
 
 (require 'subr-x)
