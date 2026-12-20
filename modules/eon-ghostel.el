@@ -85,6 +85,11 @@
   ;; supposed to be cleaned up when the terminal exits.
   (ghostel-tramp-shell-integration t)
 
+  ;; Inject Ghostel into the `project-switch-commands' dispatch menu
+  (project-switch-commands
+   (append project-switch-commands
+           '((ghostel-project "Ghostel" ?t))))
+
   :config
 
   (advice-add 'ghostel--tramp-shell-spec
