@@ -73,6 +73,7 @@
   (ghostel-max-scrollback (* 8 1024 1024))  ; MiB
   (ghostel-ignore-cursor-change t)
   (ghostel-readonly-fake-cursor nil)
+  (ghostel-spinner-type nil)
 
   ;; The shell that gets run in Ghostel for Tramp connections;
   ;; prefer the user's login shell, fall back to /bin/sh.
