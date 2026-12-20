@@ -1447,7 +1447,7 @@ Per default, the function is called by the hooks:
   (set-face-attribute 'region nil :extend nil))
 
 ;; _____________________________________________________________________________
-;;; TOGGLE THEME
+;;; LIGHT/DARK THEME TOGGLE
 
 ;; Default/fallback definitions; don't change them here,
 ;; but set them in your 'init.el'. For examples, see THEME CONFIG.
@@ -1480,7 +1480,7 @@ Per default, the function is called by the hooks:
           (const :tag "Dark" dark)
           (const :tag "Light" light)))
 
-(defvar eon-theme--variant-active nil
+(defvar eon-theme-variant-active nil
   "Holds the information about the currently active theme variant.")
 
 (defcustom eon-theme-light-pre-load-hook nil
@@ -1511,7 +1511,7 @@ Some themes may come as functions -- wrap these ones in lambdas."
   (run-hooks 'eon-theme-light-pre-load-hook)
   (cond ((symbolp eon-theme-light) (load-theme eon-theme-light t))
         ((functionp eon-theme-light) (funcall eon-theme-light)))
-  (setq eon-theme--variant-active 'light)
+  (setq eon-theme-variant-active 'light)
   (run-hooks 'eon-theme-light-post-load-hook))
 
 (defun eon-theme-load-dark ()
@@ -1522,15 +1522,15 @@ Some themes may come as functions -- wrap these ones in lambdas."
   (run-hooks 'eon-theme-dark-pre-load-hook)
   (cond ((symbolp eon-theme-dark) (load-theme eon-theme-dark t))
         ((functionp eon-theme-dark) (funcall eon-theme-dark)))
-  (setq eon-theme--variant-active 'dark)
+  (setq eon-theme-variant-active 'dark)
   (run-hooks 'eon-theme-dark-post-load-hook))
 
 (defun eon-theme-toggle ()
   "Toggle between light and dark theme."
   (interactive)
   (cond
-   ((equal eon-theme--variant-active 'light) (eon-theme-load-dark))
-   ((equal eon-theme--variant-active 'dark) (eon-theme-load-light))
+   ((equal eon-theme-variant-active 'light) (eon-theme-load-dark))
+   ((equal eon-theme-variant-active 'dark) (eon-theme-load-light))
    (t (mapc #'disable-theme custom-enabled-themes))))
 
 (defun eon-theme-load-default ()
@@ -1544,6 +1544,98 @@ Some themes may come as functions -- wrap these ones in lambdas."
 
 ;; Keybinding to toggle between light and dark: "<leader> x t"
 (keymap-set ctl-z-x-map "t" #'eon-theme-toggle)
+
+;; _____________________________________________________________________________
+;;; ADAPT THEME SELECTION TO SYSTEM LIGHT/DARK MODE
+
+;; MacOS
+(defun eon-theme-macos-appearance ()
+  "Return the MacOS appearance as 'light or 'dark."
+  (with-temp-buffer
+    (let ((status (call-process "/usr/bin/defaults" nil '(t nil) nil
+                                "read" "-g" "AppleInterfaceStyle")))
+      (if (and (eq status 0) (equal (buffer-string) "Dark\n"))
+          'dark
+        'light))))
+
+;; Windows
+(defun eon-theme-windows-appearance ()
+  "Return the Windows app appearance, or nil if unavailable."
+  (when (fboundp 'w32-read-registry)
+    (pcase (w32-read-registry
+            'HKCU "Software/Microsoft/Windows/CurrentVersion/Themes/Personalize"
+            "AppsUseLightTheme")
+      (0 'dark)
+      (1 'light))))
+
+;; Linux and BSD via XDG
+(defun eon-theme-xdg-appearance ()
+  "Return the XDG desktop preference, or nil if unavailable or unset."
+  (when (and (featurep 'dbusbind) (require 'dbus nil t))
+    (let ((preference
+           (condition-case nil
+               (dbus-call-method
+                :session "org.freedesktop.portal.Desktop"
+                "/org/freedesktop/portal/desktop"
+                "org.freedesktop.portal.Settings" "ReadOne"
+                :timeout 1000 "org.freedesktop.appearance" "color-scheme")
+             (dbus-error nil))))
+      (pcase preference
+        (`(1) 'dark)
+        (`(2) 'light)))))
+
+(defun eon-theme-system-appearance ()
+  "Return the desktop preference as 'light, 'dark, or nil if unknown."
+  (cond
+   ((eon-macp) (eon-theme-macos-appearance))
+   ((eon-winp) (eon-theme-windows-appearance))
+   ((or (eon-linp) (eon-bsdp)) (eon-theme-xdg-appearance))))
+
+(defun eon-theme-adapt (&optional appearance)
+  "Load the theme according to APPEARANCE, either 'light or 'dark.
+If APPEARANCE is omitted, use the desktop preference when available."
+  (interactive)
+  (pcase (or appearance (eon-theme-system-appearance))
+    ('light (eon-theme-load-light))
+    ('dark (eon-theme-load-dark))
+    (_ (eon-theme-load-default))))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; - React to light/dark mode toggle initiated by the system
+
+;; MacOS
+;; Stock MacOS Emacs 31, doesn't expose a Lisp hook for system appearancee
+;; change initiated from MacOS. For that we'll need something from outside to
+;; trigger `eon-theme-adapt', given that Emacs server has been started (`eon.el'
+;; does that per default), so we can send emacsclient --eval "(eon-theme-adapt)"
+;; from the shell to the running Emacs. That could be done by a little
+;; Hammerspoon script in `~/.hammerspoon/init.lua', e.g.
+;;
+;;    -- Adapt the absolute path to your `emacsclient' binary:
+;;    local emacsClient = "/run/current-system/sw/bin/emacsclient"
+;;
+;;    local function updateEmacsTheme()
+;;        hs.task.new(emacsClient,
+;;                    nil,
+;;                    { "--eval", "(eon-theme-adapt)" }):start()
+;;    end
+;;
+;;    hs.settings.watchKey("emacs-theme",
+;;                         "AppleInterfaceStyle",
+;;                         updateEmacsTheme)
+;;
+;;    updateEmacsTheme()
+;;
+;; Let Emacs with system-appearance.patch (e.g. Emacs Plus) react to
+;; appearance change initiated by MacOS; no Hammerspoon needed here.
+(when (boundp 'ns-system-appearance-change-functions)
+  (add-hook 'ns-system-appearance-change-functions #'eon-theme-adapt))
+
+;; Windows
+;; MAYBE
+
+;; Linux and BSD via XDG
+;; TODO
 
 ;; _____________________________________________________________________________
 ;;; THEME CONFIG
@@ -1591,8 +1683,8 @@ Some themes may come as functions -- wrap these ones in lambdas."
 (add-hook 'eon-theme-dark-post-load-hook #'eon-fonts)
 (add-hook 'eon-theme-dark-post-load-hook #'eon-region-face)
 
-;; Load the theme
-(eon-theme-load-default)
+;; Load the theme matching to the system appearance during init
+(eon-theme-adapt)
 
 ;; _____________________________________________________________________________
 ;;; DISPLAY & SCROLLING
@@ -4080,7 +4172,7 @@ save with a `user-error'."
 ;; ... or do "M-x info-emacs-manual s server RET" to read it within Emacs
 
 ;; Display the name of the Emacs server process in the frame title
-;; to see easily to which server process a client is connected to.
+;; to know at once which server process a client is connected to.
 
 (with-eval-after-load 'server
 
