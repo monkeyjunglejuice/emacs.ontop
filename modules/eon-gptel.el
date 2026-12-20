@@ -69,6 +69,33 @@ ENDPOINT."
         :stream t
         :models
         (eon-openai-list-models api-base-url))))
+  ;; Don't display unset default model/backend as warnings.
+  (require 'warnings)
+
+  (defun eon-gptel--initial-selection-messages (function &rest arguments)
+    "Report unset backend/model fallbacks from FUNCTION as messages.
+Pass ARGUMENTS through unchanged and preserve other warnings."
+    (let ((warn (symbol-function 'display-warning))
+          (model (if (plist-member arguments :model)
+                     (plist-get arguments :model)
+                   gptel-model)))
+      (cl-letf (((symbol-function 'display-warning)
+                 (lambda (type text &optional level buffer-name)
+                   (if (and (eq type 'gptel)
+                            (memq level '(nil :warning))
+                            (or (string-prefix-p
+                                 "No gptel-backend defined: defaulting to "
+                                 text)
+                                (and (null model)
+                                     (string-prefix-p
+                                      "Preferred `gptel-model' \"nil\" not"
+                                      text))))
+                       (message "%s" text)
+                     (funcall warn type text level buffer-name)))))
+        (apply function arguments))))
+
+  (advice-add 'gptel--sanitize-model :around
+              #'eon-gptel--initial-selection-messages)
 
   :bind
 
