@@ -99,13 +99,13 @@
    ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
    ;;; LLM / AI
 
-   ;; eon-ai                        ; Shared functionality for LLM integration
+   ;; eon-ai                        ; Shared functionality for AI integration
    ;; eon-gptel                     ; Comprehensive LLM integration
-   ;; eon-gptel-backend-chatgpt     ; Gptel preset for ChatGPT backend
-   ;; eon-gptel-backend-llama       ; Gptel preset for Llama.cpp backend
+   ;; eon-gptel-provider-chatgpt    ; Gptel preset for ChatGPT provider
+   ;; eon-gptel-provider-llama      ; Gptel preset for Llama.cpp provider
    ;; eon-gptel-agent               ; Tools and presets for Gptel
    ;; eon-agent-shell               ; ACP-powered frontend for coding agents
-   ;; eon-magent                    ; AI coding agent in Emacs
+   ;; eon-magent                    ; Coding harness in Emacs
 
    ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
    ;;; PROGRAMMING LANGUAGES

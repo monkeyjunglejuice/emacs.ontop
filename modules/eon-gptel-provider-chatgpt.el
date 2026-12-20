@@ -1,4 +1,4 @@
-;;; eon-gptel-backend-chatgpt.el --- Gptel preset for ChatGPT backend -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-gptel-provider-chatgpt.el --- Gptel preset for ChatGPT provider -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
@@ -41,5 +41,5 @@
             (gptel-get-backend "ChatGPT"))))
 
 ;; _____________________________________________________________________________
-(provide 'eon-gptel-backend-chatgpt)
-;;; eon-gptel-backend-chatgpt.el ends here
+(provide 'eon-gptel-provider-chatgpt)
+;;; eon-gptel-provider-chatgpt.el ends here

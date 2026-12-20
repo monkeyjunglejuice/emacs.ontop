@@ -1,4 +1,4 @@
-;;; eon-gptel-backend-llama.el --- Gptel preset for Llama.cpp backend -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-gptel-provider-llama.el --- Gptel preset for Llama.cpp provider -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.0.0
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
@@ -48,7 +48,8 @@ The URL is the prefix preceding the `/v1' API path."
     (setopt gptel-backend
             (gptel-get-backend "Llama.cpp"))))
 
-;; _____________________________________________________________________________
-(provide 'eon-gptel-backend-llama)
-;;; eon-gptel-backend-llama.el ends here
+  (eon-gptel-provider-llama-setup))
 
+;; _____________________________________________________________________________
+(provide 'eon-gptel-provider-llama)
+;;; eon-gptel-provider-llama.el ends here
