@@ -68,7 +68,9 @@ ENDPOINT."
         :endpoint endpoint
         :stream t
         :models
-        (eon-openai-list-models api-base-url))))
+        ;; Connect to the host and ask the API what models are available
+        (eon-ai-list-models-openai api-base-url))))
+
   ;; Don't display unset default model/backend as warnings.
   (require 'warnings)
 
