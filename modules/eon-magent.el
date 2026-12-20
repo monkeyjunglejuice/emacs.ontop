@@ -1,4 +1,4 @@
-;;; eon-magent.el --- Emacs AI coding agent -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-magent.el --- Coding harness in Emacs, powered by Gptel -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.0.0
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop

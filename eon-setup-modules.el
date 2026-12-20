@@ -71,7 +71,7 @@
    ;; eon-embark                    ; Minibuffer actions and context menu
    ;; eon-epubreader                ; Read EPUBs in Emacs
    ;; eon-everywhere                ; Use Emacs for text input in other apps
-   ;; eon-flycheck                  ; Syntax check; alternative for Flymake
+   ;; eon-flycheck                  ; Syntax check; alternative to Flymake
    ;; eon-ghostel                   ; Terminal emulator powered by libghostty
    ;; eon-git                       ; Magit user interface and friends
    ;; eon-helpful                   ; Extended help viewer
@@ -100,12 +100,12 @@
    ;;; LLM / AI
 
    ;; eon-ai                        ; Shared functionality for AI integration
+   ;; eon-agent-shell               ; Use your ACP-capable harness in Emacs
    ;; eon-gptel                     ; Comprehensive LLM integration
+   ;; eon-gptel-agent               ; Tools and presets for Gptel
    ;; eon-gptel-provider-chatgpt    ; Gptel preset for ChatGPT provider
    ;; eon-gptel-provider-llama      ; Gptel preset for Llama.cpp provider
-   ;; eon-gptel-agent               ; Tools and presets for Gptel
-   ;; eon-agent-shell               ; ACP-powered frontend for coding agents
-   ;; eon-magent                    ; Coding harness in Emacs
+   ;; eon-magent                    ; Coding harness in Emacs, powered by Gptel
 
    ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
    ;;; PROGRAMMING LANGUAGES

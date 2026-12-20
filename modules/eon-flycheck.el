@@ -1,4 +1,4 @@
-;;; eon-flycheck.el --- Syntax checker alternative -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-flycheck.el --- Syntax check; alternative to Flymake -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.0.1
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
