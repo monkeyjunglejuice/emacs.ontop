@@ -14,15 +14,16 @@
 ;;; Commentary:
 ;;
 ;; An Emacs Lisp AI coding agent with multi-agent architecture, permission-based
-;; tool access, and LLM integration via Gptel.
+;; tool access, and LLM integration via Gptel. It uses `agent-shell' as its
+;; frontend.
 ;;
-;; Website: <https://github.com/Jamie-Cui/magent>
+;; Source: <https://github.com/Jamie-Cui/magent>
 ;; 
 ;;; Code:
 
 (eon-module-metadata
  :conflicts '()
- :requires  '(eon eon-ai eon-gptel))
+ :requires  '(eon eon-ai eon-gptel eon-agent-shell))
 
 ;; _____________________________________________________________________________
 ;;; MAGENT
@@ -32,7 +33,12 @@
 
   :config
 
-  (magent-agent-shell-ensure-config))
+  (magent-agent-shell-ensure-config)
+
+  :bind
+
+  (:map ctl-z-a-map
+        ("A" . magent-start)))
 
 ;; _____________________________________________________________________________
 (provide 'eon-magent)
