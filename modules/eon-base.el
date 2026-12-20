@@ -110,6 +110,7 @@ Also remove TRAMP's empty LC_CTYPE override in the current buffer."
      (cl-substitute '(rg-project "Ripgrep" ?g) 'project-find-regexp
                     project-switch-commands
                     :key #'car :test #'eq))
+
     :bind
 
     (:map project-prefix-map
