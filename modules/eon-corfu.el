@@ -56,11 +56,10 @@
   (corfu-quit-at-boundary 'separator)
   (corfu-quit-no-match 'separator)
 
-  :hook
+  ;; :hook
 
-  ;; Disable auto-completion in shell buffers
-  ((shell-mode eshell-mode) . (lambda ()
-                                (setq-local corfu-auto nil)))
+  ;; Disable auto-completion in shell buffers? ((shell-mode eshell-mode) .
+  ;; (lambda () (setq-local corfu-auto nil)))
 
   :bind
 
@@ -69,19 +68,41 @@
         ([tab] . corfu-complete)
         ("RET" . nil)))
 
-;; Update Corfu history and sort completions by history
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; Corfu history
+
 (use-package corfu-history :ensure nil
+
   :config
+
   (eon-add-to-list* 'savehist-additional-variables 'corfu-history)
+
+  ;; History duplicates are globally removed by the `eon' module. Keep
+  ;; duplicates in Corfu's history to preserve ranking of candidates by
+  ;; frequency for its fallback sorter.
+  (defun eon-corfu-history-keep-duplicates (function history &rest arguments)
+    "Keep repeated Corfu selections without changing other histories."
+    (let ((history-delete-duplicates
+           (unless (eq history 'corfu-history) history-delete-duplicates)))
+      (apply function history arguments)))
+
+  (advice-add 'add-to-history :around #'eon-corfu-history-keep-duplicates)
+
   :hook
+
   (corfu-mode . corfu-history-mode))
 
-;; Show candidate autodoc in the echo area
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; Show candidate autodoc in the echo area
+
 (use-package corfu-echo :ensure nil
   :custom
   (corfu-echo-delay '(0.5 . 0.2))
   :hook
   (corfu-mode . corfu-echo-mode))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; Corfu popup info
 
 ;; To display documentation in a popup only via "M-h" on demand,
 ;; it's initial timer is set to 60 seconds.
@@ -92,7 +113,9 @@
   :hook
   (corfu-mode . corfu-popupinfo-mode))
 
-;; Select completion candidates by number.
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; Select completion candidates by number.
+
 (use-package corfu-indexed-mode :ensure nil
   :hook
   (corfu-mode . corfu-indexed-mode))
