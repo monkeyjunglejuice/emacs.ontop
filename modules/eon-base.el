@@ -127,12 +127,15 @@ Also remove TRAMP's empty LC_CTYPE override in the current buffer."
 ;; <https://github.com/oantolin/orderless>
 (use-package orderless :ensure t
 
+  :custom
+
+  (completion-styles '(orderless basic))
+  (completion-category-defaults nil)
+
   :config
 
-  (setopt completion-styles '(orderless basic))
-
   (setf (alist-get 'file completion-category-overrides)
-        '((styles basic orderless partial-completion)))
+        '((styles partial-completion)))
 
   (eon-add-to-list* 'completion-category-overrides
                     '((eglot
