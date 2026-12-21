@@ -34,13 +34,14 @@
 
   ;; Enable Corfu globally
   (global-corfu-mode)
-
+  
   :custom
 
   ;; Autocompletion on?
   (corfu-auto t)
-  (corfu-auto-trigger ". /")
-  (corfu-auto-prefix 2)
+  (corfu-auto-delay 0.1)
+  (corfu-auto-prefix 1)
+  (corfu-auto-trigger "./")
 
   ;; Enable Corfu completion in the minibuffer too?
   (global-corfu-minibuffer t)
@@ -49,7 +50,7 @@
   (corfu-count 12)
   (corfu-max-width 120)
   (corfu-scroll-margin 1)
-  (corfu-preselect 'valid)
+  (corfu-preselect 'first)
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
   (corfu-quit-at-boundary 'separator)
@@ -58,10 +59,9 @@
   :bind
 
   (:map corfu-map
-        ([tab] . corfu-next)
-        ([backtab] . corfu-previous)
-        ("RET" . nil)
-        ))
+        ("TAB" . corfu-complete)
+        ([tab] . corfu-complete)
+        ("RET" . nil)))
 
 ;; Update Corfu history and sort completions by history
 (use-package corfu-history :ensure nil
