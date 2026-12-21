@@ -13,6 +13,10 @@
 
 ;;; Commentary:
 ;;
+;; Source: <https://github.com/minad/corfu>
+;; Wiki: <https://github.com/minad/corfu/wiki>
+;; Orderless: <https://github.com/minad/corfu?tab=readme-ov-file#orderless-completion>
+;;
 ;;; Code:
 
 (eon-module-metadata
@@ -21,9 +25,6 @@
 
 ;; _____________________________________________________________________________
 ;;; CORFU
-;; <https://github.com/minad/corfu>
-;; <https://github.com/minad/corfu/wiki>
-;; <https://github.com/minad/corfu?tab=readme-ov-file#orderless-completion>
 
 (use-package corfu :ensure t
   :init
@@ -38,31 +39,28 @@
 
   ;; Autocompletion on?
   (corfu-auto t)
+  (corfu-auto-trigger ". /")
   (corfu-auto-prefix 2)
 
   ;; Enable Corfu completion in the minibuffer too?
   (global-corfu-minibuffer t)
 
-  (corfu-cycle t)
+  (corfu-cycle nil)
   (corfu-count 12)
   (corfu-max-width 120)
   (corfu-scroll-margin 1)
   (corfu-preselect 'valid)
   (corfu-preview-current nil)
-  (corfu-on-exact-match 'nil)
+  (corfu-on-exact-match nil)
   (corfu-quit-at-boundary 'separator)
   (corfu-quit-no-match 'separator)
 
   :bind
 
   (:map corfu-map
-        ;; ("TAB" . corfu-next)
         ([tab] . corfu-next)
-        ;; ("S-TAB" . corfu-previous)
         ([backtab] . corfu-previous)
-        ;; ("S-RET" . corfu-insert)
-        ;; ("S-<return>" . corfu-insert)
-        ;; ("RET" . nil)
+        ("RET" . nil)
         ))
 
 ;; Update Corfu history and sort completions by history
@@ -79,7 +77,7 @@
   :hook
   (corfu-mode . corfu-echo-mode))
 
-;; To display documentation in a popup overlay only via "M-h" on demand,
+;; To display documentation in a popup only via "M-h" on demand,
 ;; it's initial timer is set to 60 seconds.
 (use-package corfu-popupinfo :ensure nil
   :custom
@@ -88,6 +86,7 @@
   :hook
   (corfu-mode . corfu-popupinfo-mode))
 
+;; Select completion candidates by number.
 (use-package corfu-indexed-mode :ensure nil
   :hook
   (corfu-mode . corfu-indexed-mode))
