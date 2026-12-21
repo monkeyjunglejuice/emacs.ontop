@@ -34,14 +34,14 @@
 
   ;; Enable Corfu globally
   (global-corfu-mode)
-  
+
   :custom
 
   ;; Autocompletion on?
   (corfu-auto t)
   (corfu-auto-delay 0.1)
   (corfu-auto-prefix 1)
-  (corfu-auto-trigger "./")
+  (corfu-auto-trigger "")
 
   ;; Enable Corfu completion in the minibuffer too?
   (global-corfu-minibuffer t)
@@ -55,6 +55,12 @@
   (corfu-on-exact-match nil)
   (corfu-quit-at-boundary 'separator)
   (corfu-quit-no-match 'separator)
+
+  :hook
+
+  ;; Disable auto-completion in shell buffers
+  ((shell-mode eshell-mode) . (lambda ()
+                                (setq-local corfu-auto nil)))
 
   :bind
 
