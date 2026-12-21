@@ -93,8 +93,9 @@
   (corfu-mode . corfu-history-mode))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-;;; Show candidate autodoc in the echo area
+;;; Corfu echo area
 
+;; Show candidate autodoc in the echo area; less intrusive than the popup info.
 (use-package corfu-echo :ensure nil
   :custom
   (corfu-echo-delay '(0.5 . 0.2))
@@ -104,8 +105,8 @@
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; Corfu popup info
 
-;; To display documentation in a popup only via "M-h" on demand,
-;; it's initial timer is set to 60 seconds.
+;; To display documentation in a popup only via "M-h" on demand, it's initial
+;; timer is set to 60 seconds.
 (use-package corfu-popupinfo :ensure nil
   :custom
   (corfu-popupinfo-delay '(60.0 . 0.1))
@@ -114,8 +115,10 @@
   (corfu-mode . corfu-popupinfo-mode))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-;;; Select completion candidates by number.
+;;; Corfu indexed mode
 
+;; While the Corfu popup is open, enter the displayed number as a numeric prefix
+;; argument, then press Tab; e.g. "M-3 TAB" to select the second candidate.
 (use-package corfu-indexed-mode :ensure nil
   :hook
   (corfu-mode . corfu-indexed-mode))
