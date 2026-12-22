@@ -74,9 +74,6 @@
 ;; `eon-theme-modus-set-chroma' must be available wether the mode is enabled or
 ;; not.
 
-;; TODO Adjust secondary backgrounds, such as Org source blocks and diffs,
-;; relative to the main background and the dimmed foreground colors.
-
 ;; TODO Decide what to do, or if there should be done anything with the light
 ;; Modus theme variants. Glare is not an issue, because the backgrounds are
 ;; light; and the high contrast is beneficial in bright daylight. However, there
