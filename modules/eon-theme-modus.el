@@ -108,7 +108,7 @@
     "Tweaking the Modus themes."
     :group 'eon)
 
-  (defcustom eon-theme-modus-dim-factor 0.77
+  (defcustom eon-theme-modus-dim-factor 0.75
     "The lower the factor, the darker."
     :group 'eon-theme-modus)
 
@@ -186,25 +186,27 @@ Chroma retention:
   ;; All customizations must be evaluated before loading the theme.
   ;; Reload the theme for new customizations to take effect.
 
+  ;; TEMP Placeholders for now
+
   (setopt modus-vivendi-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-palette 0.77 0.90)))
+               modus-themes-vivendi-palette 0.75 0.90)))
 
   (setopt modus-vivendi-deuteranopia-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-deuteranopia-palette 0.77 0.90)))
+               modus-themes-vivendi-deuteranopia-palette 0.75 0.90)))
 
   (setopt modus-vivendi-tritanopia-palette-overrides
           `((bg-main "#101010")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-tritanopia-palette 0.77 0.90)))
+               modus-themes-vivendi-tritanopia-palette 0.75 0.90)))
 
   (setopt modus-vivendi-tinted-palette-overrides
           `((bg-main "#0d0e1c")
             ,@(eon-modus-dim-chroma-palette
-               modus-themes-vivendi-tinted-palette 0.77 0.90))))
+               modus-themes-vivendi-tinted-palette 0.75 0.90))))
 
 ;; _____________________________________________________________________________
 (provide 'eon-theme-modus)
