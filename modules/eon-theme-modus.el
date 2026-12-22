@@ -95,6 +95,10 @@
 ;; are installed separately, it must work seamlessly with the separately
 ;; installed Modus themes.
 
+;; TODO Decide what to do, or if there should be done anything with the light
+;; Modus theme variants. Glare is not an issue, because the backgrounds are
+;; light; and the high contrast is beneficial in bright daylight.
+
 (use-package emacs
   
   :init
