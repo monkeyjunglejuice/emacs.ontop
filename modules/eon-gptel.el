@@ -104,6 +104,8 @@ Pass ARGUMENTS through unchanged and preserve other warnings."
   :bind
 
   (:map ctl-z-l-map
+        ("a"   . gptel-beginning-of-response)
+        ("e"   . gptel-end-of-response)
         ("l"   . gptel)
         ("RET" . gptel-send)
         ("k"   . gptel-abort)
