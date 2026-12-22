@@ -14,7 +14,7 @@
 ;;; Commentary:
 ;;
 ;; Website: https://github.com/karthink/gptel-agent
-;; 
+;;
 ;; What is Gptel-agent?
 ;; <https://github.com/karthink/gptel-agent/issues/64>
 ;;
@@ -31,14 +31,16 @@
 (use-package gptel-agent :ensure t
 
   :config
-  
+
   ;; Read files from agents directories
   (gptel-agent-update)
 
   :bind
 
   (:map ctl-z-l-map
-        ("L" . gptel-agent)))
+        ;; Switch keybindings, so that `gptel-agent' is easier to reach.
+        ("l" . gptel-agent)
+        ("L" . gptel)))
 
 ;; _____________________________________________________________________________
 (provide 'eon-gptel-agent)
