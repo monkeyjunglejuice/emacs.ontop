@@ -29,7 +29,7 @@
 ;; 'modus-vivendi-deuteranopia
 ;; 'modus-vivendi-tritanopia
 ;;
-;; The ultra high contrast may has its downsides for certain surroundings, so
+;; The ultra high contrast mave has its downsides for certain surroundings, so
 ;; this module provides some tweaks to reduce the glare.
 ;;
 ;; Example how to set the theme variants and apply the tweaks in your
@@ -39,7 +39,7 @@
 ;;         eon-theme-dark 'modus-vivendi-tinted
 ;;         eon-theme-variant-default 'light)
 ;;
-;; (eon-theme-load-default)
+;; (eon-theme-adapt)
 ;;
 ;; Manual: <https://protesilaos.com/emacs/modus-themes>
 ;; Changelog: <https://protesilaos.com/emacs/modus-themes-changelog>
@@ -92,12 +92,13 @@
 ;; palette, so we'll need to split that up and do it selectively
 
 ;; TODO Needs to work with the built-in Modus themes; but if the Modus themes
-;; are installed separately, it must work seamlessly with the separately
+;; are installed separately, it must work transparently with the separately
 ;; installed Modus themes.
 
 ;; TODO Decide what to do, or if there should be done anything with the light
 ;; Modus theme variants. Glare is not an issue, because the backgrounds are
-;; light; and the high contrast is beneficial in bright daylight.
+;; light; and the high contrast is beneficial in bright daylight. However, there
+;; might be a preference to lower the contrast for the light variants too.
 
 (use-package emacs
   
