@@ -202,18 +202,20 @@ Also add the user directory to the known projects."
   (message "Your user directory is ready: %s" eon-user-dir))
 
 (defun eon-user-find-file ()
-  "Find a file in `eon-user-dir', using Project.el when registered."
+  "Find a file in `eon-user-dir', using Project.el for a known project root."
   (interactive)
   (unless (file-directory-p eon-user-dir)
     (user-error "User directory doesn't exist at %s; \
 run `eon-user-setup' first" eon-user-dir))
-  (require 'project)
-  (let ((default-directory eon-user-dir))
-    (call-interactively
-     (if (member (abbreviate-file-name eon-user-dir)
-                 (project-known-project-roots))
-         #'project-find-file
-       #'find-file))))
+  (let* ((default-directory (file-name-as-directory
+                             (expand-file-name eon-user-dir)))
+         (root (abbreviate-file-name default-directory)))
+    (if-let* (((member root (project-known-project-roots)))
+              (project (project-current nil default-directory))
+              ((equal root (abbreviate-file-name (project-root project)))))
+        (let ((project-current-directory-override default-directory))
+          (call-interactively #'project-find-file))
+      (call-interactively #'find-file))))
 
 ;; Add keybindings to the leader
 (with-eval-after-load 'eon
