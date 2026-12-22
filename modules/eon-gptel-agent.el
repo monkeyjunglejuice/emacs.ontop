@@ -38,6 +38,7 @@
   :bind
 
   (:map ctl-z-l-map
+        ("C" . gptel-agent-compact)
         ;; Switch keybindings, so that `gptel-agent' is easier to reach.
         ("l" . gptel-agent)
         ("L" . gptel)))
