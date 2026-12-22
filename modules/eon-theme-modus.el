@@ -91,8 +91,12 @@
 ;; `eon-modus-dim-chroma-palette' dims and adjusts chroma for the whole color
 ;; palette, so we'll need to split that up and do it selectively
 
-(use-package emacs
+;; TODO Needs to work with the built-in Modus themes; but if the Modus themes
+;; are installed separately, it must work seamlessly with the separately
+;; installed Modus themes.
 
+(use-package emacs
+  
   :init
 
   (defgroup eon-theme-modus nil
