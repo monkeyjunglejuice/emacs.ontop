@@ -17,6 +17,9 @@
 ;; fully customisable themes, conforming with the highest standard for colour
 ;; contrast between background and foreground values (WCAG AAA).
 ;;
+;; The ultra high contrast mave has its downsides for certain surroundings, so
+;; this module provides some tweaks to reduce the glare.
+;;
 ;; Light variants:
 ;; 'modus-operandi
 ;; 'modus-operandi-tinted
@@ -28,9 +31,6 @@
 ;; 'modus-vivendi-tinted
 ;; 'modus-vivendi-deuteranopia
 ;; 'modus-vivendi-tritanopia
-;;
-;; The ultra high contrast mave has its downsides for certain surroundings, so
-;; this module provides some tweaks to reduce the glare.
 ;;
 ;; Example how to set the theme variants and apply the tweaks in your
 ;; eon-personal.el or init.el:
@@ -54,26 +54,6 @@
 ;; _____________________________________________________________________________
 ;;; MODUS THEMES
 
-;; TODO Set the FACTOR for the currently active modus theme interactively via
-;; `eon-theme-modus-dim-colors' to the default FACTOR value, specified in the
-;; custom variable `eon-theme-modus-dim-factor'. The command reloads the
-;; currently active Modus theme for the adjustment to take effect. The defcustom
-;; includes a setter who does that.
-
-;; TODO Set the RETENTION for the currently active modus theme interactively via
-;; `eon-theme-modus-set-chroma' to the default RETENTION value, specified in the
-;; custom variable `eon-theme-modus-chroma-retention'. The command reloads the
-;; curently active Modus theme for the adjustment to take effect. The defcustom
-;; includes a setter who does that.
-
-;; TODO Integration with the theme switcher in `eon.el': Probably enable/disable
-;; the tweaks with a global minor and the `eon-theme-dark-pre-load-hook' and
-;; `eon-theme-light-pre-load-hook' since the overrides must happen before the
-;; theme loads. Minor mode name: `eon-theme-modus-adjust-colors-mode'. The
-;; interactive commands `eon-theme-modus-dim-colors' and
-;; `eon-theme-modus-set-chroma' must be available wether the mode is enabled or
-;; not.
-
 ;; TODO Decide what to do, or if there should be done anything with the light
 ;; Modus theme variants. Glare is not an issue, because the backgrounds are
 ;; light; and the high contrast is beneficial in bright daylight. However, there
@@ -86,18 +66,67 @@
     "Tweaking the Modus themes."
     :group 'eon)
 
-  (defcustom eon-theme-modus-dim-factor 0.75
-    "The lower the factor, the darker."
-    :group 'eon-theme-modus)
+  (defun eon-theme-modus--reload-dark ()
+    "Reload the current theme if it's a dark Modus theme."
+    (let ((theme (car custom-enabled-themes)))
+      (when (memq theme (modus-themes-filter-by-background-mode
+                         modus-themes-items 'dark))
+        (load-theme theme t))))
 
-  (defcustom eon-theme-modus-chroma-retention 0.90
+  (defun eon-theme-modus--set-adjustment (option value)
+    "Set OPTION to VALUE and refresh the active dark Modus theme."
+    (unless (and (numberp value) (<= 0 value 1))
+      (user-error "%s must be a number between 0 and 1" option))
+    (unless (equal value (default-value option))
+      (set-default option value)
+      (when (assq 'user (get option 'theme-value))
+        (custom-push-theme 'theme-value option 'user 'set value))
+      (when eon-theme-modus-adjust-colors-mode
+        (eon-theme-modus--reload-dark))))
+
+  (defcustom eon-theme-modus-dim-factor 0.75
+    "Brightness factor for dark Modus themes, from 0 to 1.
+Lower values make colors darker. A value of 1 leaves them undimmed."
+    :group 'eon-theme-modus
+    :type 'number
+    :initialize #'custom-initialize-default
+    :set #'eon-theme-modus--set-adjustment)
+
+  (defcustom eon-theme-modus-chroma-retention 0.50
     "Lower: less chroma preservation; higher: preserve more chroma.
-0.00  Uniform dimming without chroma compensation
-0.25  Subtle chroma compensation
-0.50  Moderate chroma compensation
-0.75  Substantial chroma preservation
-1.00  Maximum possible chroma preservation."
-    :group 'eon-theme-modus)
+0.00  Faithful, uniformly dimmed original palette
+0.25  Slightly richer colors without much additional contrast loss
+0.50  More pronounced syntax coloration
+0.75  Strongly saturated colors
+1.00  Maximum chroma compensation within RGB limits."
+    :group 'eon-theme-modus
+    :type 'number
+    :initialize #'custom-initialize-default
+    :set #'eon-theme-modus--set-adjustment)
+
+  (defun eon-theme-modus--adjust-once ()
+    "Apply the current settings once when automatic adjustment is off."
+    (unless eon-theme-modus-adjust-colors-mode
+      (unwind-protect
+          (progn
+            (advice-add 'modus-themes-theme :filter-args
+                        #'eon-theme-modus--adjust-palette)
+            (eon-theme-modus--reload-dark))
+        (advice-remove 'modus-themes-theme #'eon-theme-modus--adjust-palette))))
+
+  (defun eon-theme-modus-dim-colors (factor)
+    "Set the dimming FACTOR for dark Modus themes and apply it immediately."
+    (interactive (list (read-number "Dimming factor (0–1): "
+                                    eon-theme-modus-dim-factor)))
+    (setopt eon-theme-modus-dim-factor factor)
+    (eon-theme-modus--adjust-once))
+
+  (defun eon-theme-modus-set-chroma (retention)
+    "Set chroma RETENTION for dark Modus themes and apply it immediately."
+    (interactive (list (read-number "Chroma retention (0–1): "
+                                    eon-theme-modus-chroma-retention)))
+    (setopt eon-theme-modus-chroma-retention retention)
+    (eon-theme-modus--adjust-once))
 
   (defcustom eon-theme-modus-background-colors
     '((modus-vivendi              . "#101010")
@@ -165,12 +194,27 @@ Modus reads the palette symbol both when building faces and afterwards."
          `(,theme modus-themes ,description dark ,adjusted ,@rest)))
       (_ args)))
 
-  (advice-add 'modus-themes-theme :filter-args
-              #'eon-theme-modus--adjust-palette)
+  (define-minor-mode eon-theme-modus-adjust-colors-mode
+    "Automatically adjust colors when loading a dark Modus theme.
+Turning the mode off restores the active theme's original palette.
+With the mode off, `eon-theme-modus-dim-colors' and
+`eon-theme-modus-set-chroma' still apply until the next theme load."
+    :group 'eon-theme-modus
+    :global t
+    :init-value t
+    :set (lambda (mode enabled)
+           (unless (eq enabled (default-value mode))
+             (custom-set-minor-mode mode enabled)))
+    (when (assq 'user (get 'eon-theme-modus-adjust-colors-mode 'theme-value))
+      (customize-mark-as-set 'eon-theme-modus-adjust-colors-mode))
+    (if eon-theme-modus-adjust-colors-mode
+        (advice-add 'modus-themes-theme :filter-args
+                    #'eon-theme-modus--adjust-palette)
+      (advice-remove 'modus-themes-theme #'eon-theme-modus--adjust-palette))
+    (eon-theme-modus--reload-dark))
 
-  (when (memq (car custom-enabled-themes)
-              (modus-themes-filter-by-background-mode modus-themes-items 'dark))
-    (load-theme (car custom-enabled-themes) t)))
+  (when eon-theme-modus-adjust-colors-mode
+    (eon-theme-modus-adjust-colors-mode 1)))
 
 ;; _____________________________________________________________________________
 (provide 'eon-theme-modus)
