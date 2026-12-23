@@ -56,6 +56,8 @@
 ;; <https://github.com/emacsorphanage/osx-trash>
 (when (eon-macp)
   (use-package osx-trash :ensure t
+    :custom
+    (osx-trash-command "/usr/bin/trash")
     :config
     (osx-trash-setup)))
 
