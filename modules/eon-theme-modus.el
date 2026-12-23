@@ -13,29 +13,31 @@
 
 ;;; Commentary:
 ;;
-;; The Modus themes provide a collection of highly accessible, extensive, and
-;; fully customisable themes, conforming with the highest standard for colour
-;; contrast between background and foreground values (WCAG AAA).
+;; The Modus themes are highly customizable and designed to meet the WCAG AAA
+;; standard for contrast between foreground and background colors.
 ;;
-;; The ultra high contrast has its downsides for darker environments, so this
-;; module comes with `eon-theme-modus-adjust-colors-mode' to reduce the glare.
+;; In darker environments, the high contrast can make text uncomfortably bright.
+;; To reduce the glare, `eon-theme-modus-adjust-colors-mode' dims the dark Modus
+;; variants in the perceptually uniform OKLab color space. The adjusted colors
+;; may no longer meet the original contrast standard.
 ;;
-;; Enable the mode globally to dim the dark Modus variants via OKLab
-;; manipulation:
+;; The mode is off by default. To enable it globally:
 ;;
 ;;    (eon-theme-modus-adjust-colors-mode 1)
 ;;
-;; You can adjust lightness and chroma (examle shows default values):
+;; You can adjust lightness and chroma independently. Here are the defaults:
 ;;
 ;;    (setopt eon-theme-modus-lightness-factor 0.85
 ;;            eon-theme-modus-chroma-factor 0.95)
 ;;
-;; You can experiment with the lightness/chroma factors interactively via
+;; You can experiment with both settings interactively using
 ;; "M-x eon-theme-modus-set-lightness" and "M-x eon-theme-modus-set-chroma".
+;; With the mode off, these commands still adjust the current dark Modus theme,
+;; but the effect lasts only until you reload the theme.
 ;;
-;; The background color bg-1 is excluded from programmatic adjustment and can be
-;; adjusted manually via
-;; `eon-theme-modus-background-colors'.
+;; The mode doesn't dim the main background (`bg-main'). You can set it for
+;; each theme with `eon-theme-modus-background-colors'. Themes you leave out
+;; keep their original background.
 ;;
 ;; Light variants:
 ;; 'modus-operandi
@@ -49,16 +51,20 @@
 ;; 'modus-vivendi-deuteranopia
 ;; 'modus-vivendi-tritanopia
 ;;
-;; Example how to set the theme variants and apply the tweaks in your
-;; eon-personal.el or init.el:
+;; Here's how to choose the theme variants and enable the adjustments in
+;; `eon-personal.el' or `init.el' after the module has loaded:
+;;
 ;;    (eon-theme-modus-adjust-colors-mode 1)
 ;;    (setopt eon-theme-light 'modus-operandi-tinted
 ;;            eon-theme-dark 'modus-vivendi-tinted
 ;;            eon-theme-variant-default 'light)
 ;;    (eon-theme-adapt)
 ;;
-;; This module installs the latest Modus themes from Melpa; it doesn't
-;; use the ones bundled with Emacs.
+;; `eon-theme-adapt' follows your desktop's light or dark appearance. If it
+;; can't determine the desktop preference, it uses `eon-theme-variant-default'.
+;;
+;; This module uses the separately distributed `modus-themes' package instead
+;; of the version bundled with Emacs.
 ;;
 ;; Manual: <https://protesilaos.com/emacs/modus-themes>
 ;; Changelog: <https://protesilaos.com/emacs/modus-themes-changelog>
