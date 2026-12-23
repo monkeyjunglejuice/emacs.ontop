@@ -55,7 +55,7 @@
    ;; eon-theme-foxglove            ; Paper-like themes with subtle colors
    ;; eon-theme-lambda              ; Theme set with limited color palette
    ;; eon-theme-matrix              ; Inspired by "The Matrix" movie
-   ;; eon-theme-modus               ; Tweaks for the built-in Modus themes
+   ;; eon-theme-modus               ; Modus themes with contrast adjustments
    ;; eon-theme-spacemacs           ; Spacemacs themes
    ;; eon-theme-zenburn             ; Muted, low-contrast theme
 

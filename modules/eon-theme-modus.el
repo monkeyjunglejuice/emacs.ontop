@@ -1,4 +1,4 @@
-;;; eon-theme-modus.el --- Modus themes with tweaks -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-theme-modus.el --- Modus themes with contrast adjustments -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;; Version: 2.1.0
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
