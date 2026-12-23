@@ -1,6 +1,6 @@
-;;; eon-theme-modus.el --- Tweaks for the Modus themes -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; eon-theme-modus.el --- Modus themes with tweaks -*- lexical-binding: t; no-byte-compile: t; -*-
 
-;; Version: 2.0.1
+;; Version: 2.1.0
 ;; URL: https://github.com/monkeyjunglejuice/emacs.ontop
 ;; Package-Requires: ((emacs "30.1")
 ;;                    (use-package "2.4.6"))
@@ -17,8 +17,25 @@
 ;; fully customisable themes, conforming with the highest standard for colour
 ;; contrast between background and foreground values (WCAG AAA).
 ;;
-;; The ultra high contrast mave has its downsides for certain surroundings, so
-;; this module provides some tweaks to reduce the glare.
+;; The ultra high contrast has its downsides for darker environments, so this
+;; module comes with `eon-theme-modus-adjust-colors-mode' to reduce the glare.
+;;
+;; Enable the mode globally to dim the dark Modus variants via OKLab
+;; manipulation:
+;;
+;;    (eon-theme-modus-adjust-colors-mode 1)
+;;
+;; You can adjust lightness and chroma (examle shows default values):
+;;
+;;    (setopt eon-theme-modus-lightness-factor 0.85
+;;            eon-theme-modus-chroma-factor 0.95)
+;;
+;; You can experiment with the lightness/chroma factors interactively via
+;; "M-x eon-theme-modus-set-lightness" and "M-x eon-theme-modus-set-chroma".
+;;
+;; The background color bg-1 is excluded from programmatic adjustment and can be
+;; adjusted manually via
+;; `eon-theme-modus-background-colors'.
 ;;
 ;; Light variants:
 ;; 'modus-operandi
@@ -26,7 +43,7 @@
 ;; 'modus-operandi-deuteranopia
 ;; 'modus-operandi-tritanopia
 ;;
-;; Dark variants:
+;; Dark variants (tweakable with `eon-theme-modus-adjust-colors-mode'):
 ;; 'modus-vivendi
 ;; 'modus-vivendi-tinted
 ;; 'modus-vivendi-deuteranopia
@@ -34,12 +51,14 @@
 ;;
 ;; Example how to set the theme variants and apply the tweaks in your
 ;; eon-personal.el or init.el:
+;;    (eon-theme-modus-adjust-colors-mode 1)
+;;    (setopt eon-theme-light 'modus-operandi-tinted
+;;            eon-theme-dark 'modus-vivendi-tinted
+;;            eon-theme-variant-default 'light)
+;;    (eon-theme-adapt)
 ;;
-;; (setopt eon-theme-light 'modus-operandi-tinted
-;;         eon-theme-dark 'modus-vivendi-tinted
-;;         eon-theme-variant-default 'light)
-;;
-;; (eon-theme-adapt)
+;; This module installs the latest Modus themes from Melpa; it doesn't
+;; use the ones bundled with Emacs.
 ;;
 ;; Manual: <https://protesilaos.com/emacs/modus-themes>
 ;; Changelog: <https://protesilaos.com/emacs/modus-themes-changelog>
@@ -54,12 +73,15 @@
 ;; _____________________________________________________________________________
 ;;; MODUS THEMES
 
-;; TODO Decide what to do, or if there should be done anything with the light
-;; Modus theme variants. Glare is not an issue, because the backgrounds are
+;; TODO Decide what, or if there should be done anything with the light Modus
+;; theme variants. Foreground glare is not an issue, because the backgrounds are
 ;; light; and the high contrast is beneficial in bright daylight. However, there
-;; might be a preference to lower the contrast for the light variants too.
+;; might be a preference to lower the contrast for the light variants too, or at
+;; least a less bright background for someone who prefers a light theme in a
+;; dark environment.
 
 (use-package modus-themes :ensure t
+
   :init
 
   (defgroup eon-theme-modus nil
@@ -75,30 +97,42 @@
 
   (defun eon-theme-modus--set-adjustment (option value)
     "Set OPTION to VALUE and refresh the active dark Modus theme."
-    (unless (and (numberp value) (<= 0 value 1))
-      (user-error "%s must be a number between 0 and 1" option))
+    (pcase option
+      ('eon-theme-modus-hue-shift
+       (unless (or (integerp value)
+                   (and (floatp value) (< (abs value) 1.0e+INF)))
+         (user-error "Hue shift must be a finite number of degrees")))
+      ((or 'eon-theme-modus-lightness-factor 'eon-theme-modus-chroma-factor)
+       (unless (and (numberp value) (<= 0 value 1))
+         (user-error "%s must be a number between 0 and 1" option))))
     (unless (equal value (default-value option))
       (set-default option value)
       (when (assq 'user (get option 'theme-value))
-        (custom-push-theme 'theme-value option 'user 'set value))
+        (custom-push-theme 'theme-value option 'user 'set (custom-quote value)))
       (when eon-theme-modus-adjust-colors-mode
         (eon-theme-modus--reload-dark))))
 
-  (defcustom eon-theme-modus-dim-factor 0.75
-    "Brightness factor for dark Modus themes, from 0 to 1.
-Lower values make colors darker. A value of 1 leaves them undimmed."
+  (defcustom eon-theme-modus-lightness-factor 0.85
+    "Fraction of the original OKLab lightness to retain, from 0 to 1.
+ A value of 1 keeps the original lightness."
     :group 'eon-theme-modus
     :type 'number
     :initialize #'custom-initialize-default
     :set #'eon-theme-modus--set-adjustment)
 
-  (defcustom eon-theme-modus-chroma-retention 0.50
-    "Lower: less chroma preservation; higher: preserve more chroma.
-0.00  Faithful, uniformly dimmed original palette
-0.25  Slightly richer colors without much additional contrast loss
-0.50  More pronounced syntax coloration
-0.75  Strongly saturated colors
-1.00  Maximum chroma compensation within RGB limits."
+  (defcustom eon-theme-modus-chroma-factor 0.95
+    "Fraction of the original OKLCH chroma to retain, from 0 to 1.
+Zero produces grayscale. At 1, only colors outside sRGB lose chroma."
+    :group 'eon-theme-modus
+    :type 'number
+    :initialize #'custom-initialize-default
+    :set #'eon-theme-modus--set-adjustment)
+
+  (defcustom eon-theme-modus-hue-shift 0
+    "Rotate the original hues of dark Modus themes by this many degrees.
+Use negative values to rotate backwards or zero to keep the original hues.
+Rotation also changes the colors used for errors, warnings and diffs,
+therefore you might want to rotate only by a small angle."
     :group 'eon-theme-modus
     :type 'number
     :initialize #'custom-initialize-default
@@ -114,18 +148,25 @@ Lower values make colors darker. A value of 1 leaves them undimmed."
             (eon-theme-modus--reload-dark))
         (advice-remove 'modus-themes-theme #'eon-theme-modus--adjust-palette))))
 
-  (defun eon-theme-modus-dim-colors (factor)
-    "Set the dimming FACTOR for dark Modus themes and apply it immediately."
-    (interactive (list (read-number "Dimming factor (0–1): "
-                                    eon-theme-modus-dim-factor)))
-    (setopt eon-theme-modus-dim-factor factor)
+  (defun eon-theme-modus-set-lightness (factor)
+    "Set the lightness FACTOR for dark Modus themes."
+    (interactive (list (read-number "Lightness factor (0–1): "
+                                    eon-theme-modus-lightness-factor)))
+    (setopt eon-theme-modus-lightness-factor factor)
     (eon-theme-modus--adjust-once))
 
-  (defun eon-theme-modus-set-chroma (retention)
-    "Set chroma RETENTION for dark Modus themes and apply it immediately."
-    (interactive (list (read-number "Chroma retention (0–1): "
-                                    eon-theme-modus-chroma-retention)))
-    (setopt eon-theme-modus-chroma-retention retention)
+  (defun eon-theme-modus-set-chroma (factor)
+    "Set the chroma FACTOR for dark Modus themes."
+    (interactive (list (read-number "Chroma factor (0–1): "
+                                    eon-theme-modus-chroma-factor)))
+    (setopt eon-theme-modus-chroma-factor factor)
+    (eon-theme-modus--adjust-once))
+
+  (defun eon-theme-modus-shift-hue (degrees)
+    "Rotate dark Modus colors by DEGREES relative to the original palette."
+    (interactive (list (read-number "Hue shift (degrees): "
+                                    eon-theme-modus-hue-shift)))
+    (setopt eon-theme-modus-hue-shift degrees)
     (eon-theme-modus--adjust-once))
 
   (defcustom eon-theme-modus-background-colors
@@ -135,44 +176,57 @@ Lower values make colors darker. A value of 1 leaves them undimmed."
       (modus-vivendi-tritanopia   . "#101010"))
     "Main background colors by theme. Omitted themes keep their background."
     :group 'eon-theme-modus
-    :type '(alist :key-type symbol :value-type color))
+    :type '(alist :key-type symbol :value-type color)
+    :initialize #'custom-initialize-default
+    :set #'eon-theme-modus--set-adjustment)
 
-  (defun eon-modus--dim-color (value factor retention)
-    "Dim RGB VALUE by FACTOR while restoring RETENTION of lost chroma."
-    ;; Parse RGB values independently of the selected frame to avoid
-    ;; display-dependent color approximation during Emacs startup.
-    (let* ((rgb (mapcar (lambda (component)
-                          (/ component 65535.0))
-                        (color-values-from-color-spec value)))
-           (peak (apply #'max rgb))
-           (chroma (- peak (apply #'min rgb)))
-           (dimmed-peak (* peak factor))
-           ;; Restore chroma within the available RGB range,
-           ;; preserving neutral colors and avoiding clipping.
-           (chroma-factor
-            (if (zerop chroma)
-                factor
-              (min (+ factor (* retention (- 1.0 factor)))
-                   (/ dimmed-peak chroma)))))
-      (apply #'color-rgb-to-hex
-             (append
-              (mapcar (lambda (component)
-                        (- dimmed-peak (* chroma-factor (- peak component))))
-                      rgb)
-              '(2)))))
+  (defun eon-modus--srgb (lightness a b)
+    "Convert OKLab LIGHTNESS, A and B to sRGB, reducing chroma as needed."
+    (cl-labels ((rgb-at (scale)
+                  (let ((rgb (mapcar (lambda (v) (round (* 255 v)))
+                                     (color-oklab-to-srgb
+                                      lightness (* scale a) (* scale b)))))
+                    (when (seq-every-p (lambda (v) (<= 0 v 255)) rgb)
+                      rgb))))
+      (let ((rgb (rgb-at 1.0)))
+        (unless rgb
+          (let ((low 0.0) (high 1.0))
+            (dotimes (_ 12)
+              (let* ((scale (/ (+ low high) 2.0))
+                     (candidate (rgb-at scale)))
+                (if candidate
+                    (setq low scale rgb candidate)
+                  (setq high scale))))))
+        (apply #'format "#%02x%02x%02x" (or rgb (rgb-at 0.0))))))
 
-  (defun eon-modus-dim-chroma-palette (palette factor retention
-                                               &optional background)
-    "Return PALETTE dimmed by FACTOR with chroma RETENTION from 0 to 1.
+  (defun eon-modus--adjust-color (color lightness cosine sine)
+    "Scale COLOR's OKLab lightness by LIGHTNESS.
+COSINE and SINE are the hue rotation scaled by the chroma factor."
+    (pcase-let* ((rgb (color-values-from-color-spec color))
+                 (`(,l ,a ,b) (apply #'color-srgb-to-oklab
+                                     (mapcar (lambda (v) (/ v 65535.0)) rgb)))
+                 (level (* l lightness)))
+      (if (or (apply #'= rgb) (and (zerop cosine) (zerop sine)))
+          (let ((gray (round (* 255 (cadr (color-oklab-to-srgb level 0 0))))))
+            (format "#%02x%02x%02x" gray gray gray))
+        (eon-modus--srgb level (- (* a cosine) (* b sine))
+                         (+ (* a sine) (* b cosine))))))
+
+  (defun eon-modus-adjust-palette (palette lightness chroma degrees
+                                           &optional background)
+    "Scale LIGHTNESS and CHROMA and rotate PALETTE's hues by DEGREES.
 Keep symbolic mappings and use BACKGROUND or the original main background."
-    (mapcar
-     (pcase-lambda (`(,name ,value))
-       (list name
-             (cond ((eq name 'bg-main) (or background value))
-                   ((stringp value)
-                    (eon-modus--dim-color value factor retention))
-                   (t value))))
-     palette))
+    (let* ((angle (degrees-to-radians (mod degrees 360)))
+           (cosine (* chroma (cos angle)))
+           (sine (* chroma (sin angle))))
+      (mapcar
+       (pcase-lambda (`(,name ,value))
+         (list name
+               (cond ((eq name 'bg-main) (or background value))
+                     ((stringp value)
+                      (eon-modus--adjust-color value lightness cosine sine))
+                     (t value))))
+       palette)))
 
   :config
 
@@ -186,10 +240,11 @@ Modus reads the palette symbol both when building faces and afterwards."
       (`(,theme modus-themes ,description dark ,core . ,rest)
        (let ((adjusted (make-symbol (format "eon-%s-palette" theme))))
          (set adjusted
-              (eon-modus-dim-chroma-palette
+              (eon-modus-adjust-palette
                (symbol-value core)
-               eon-theme-modus-dim-factor
-               eon-theme-modus-chroma-retention
+               eon-theme-modus-lightness-factor
+               eon-theme-modus-chroma-factor
+               eon-theme-modus-hue-shift
                (alist-get theme eon-theme-modus-background-colors)))
          `(,theme modus-themes ,description dark ,adjusted ,@rest)))
       (_ args)))
@@ -197,11 +252,12 @@ Modus reads the palette symbol both when building faces and afterwards."
   (define-minor-mode eon-theme-modus-adjust-colors-mode
     "Automatically adjust colors when loading a dark Modus theme.
 Turning the mode off restores the active theme's original palette.
-With the mode off, `eon-theme-modus-dim-colors' and
-`eon-theme-modus-set-chroma' still apply until the next theme load."
+With the mode off, `eon-theme-modus-set-lightness',
+`eon-theme-modus-set-chroma' and `eon-theme-modus-shift-hue' still apply
+until the next theme load."
     :group 'eon-theme-modus
     :global t
-    :init-value t
+    :init-value nil
     :set (lambda (mode enabled)
            (unless (eq enabled (default-value mode))
              (custom-set-minor-mode mode enabled)))
