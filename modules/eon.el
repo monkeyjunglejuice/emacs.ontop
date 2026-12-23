@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.7
+;; Version: 2.8.9
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -2592,11 +2592,10 @@ pretending to clear it."
 (eon-trash-on)
 
 ;; Suppress moving remote files to the local trash when deleting?
-(setopt remote-file-name-inhibit-delete-by-moving-to-trash t)
+(setopt remote-file-name-inhibit-delete-by-moving-to-trash nil)
 
 ;; Resolve symlinks so that operations are conducted from the file's directory?
-(setopt find-file-visit-truename t
-        vc-follow-symlinks t)
+(setopt find-file-visit-truename t)
 
 ;; Auto refresh buffers when contents change?
 (setopt global-auto-revert-non-file-buffers t
@@ -2622,10 +2621,6 @@ pretending to clear it."
         recentf-auto-cleanup 'mode)
 ;; Turn on recent file mode to visit recently edited files
 (recentf-mode 1)
-
-;; Ignore some recently visited files?
-;; (with-eval-after-load 'recentf
-;;   (add-to-list 'recentf-exclude "^/\\(?:ssh\\|su\\|sudo\\)?:"))
 
 ;; Select from recently opened files via "<leader> f h"
 (keymap-set ctl-z-f-map "h" #'recentf-open)
@@ -3003,7 +2998,7 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
   "Return the current Eshell directory for prompt display.
 
   For remote TRAMP directories, strip the TRAMP prefix and show only the
-  path on the remote host.  For local directories, abbreviate the path in
+  path on the remote host. For local directories, abbreviate the path in
   the usual Emacs way."
   (let ((dir (directory-file-name (eshell/pwd))))
     (if (file-remote-p dir)
@@ -3121,11 +3116,9 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
 ;; <https://www.gnu.org/software/tramp>
 
 (with-eval-after-load 'tramp
-
   ;; Ensure that Tramp can find a proper `ls' on a Guix-based host
   ;; <https://blog.smith-manor.us/tramp_and_guix>
   (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
-
   ;; Speed up Tramp
   ;; <https://coredumped.dev/2025/06/18/making-tramp-go-brrrr.>
   (setopt tramp-verbose 2
@@ -3136,6 +3129,14 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
           remote-file-name-inhibit-cache 60
           remote-file-name-inhibit-locks t
           remote-file-name-inhibit-auto-save-visited t))
+
+(with-eval-after-load 'tramp-integration
+  (with-eval-after-load 'recentf
+    ;; Keep paths to remote files in `recentf-list' for later easy access.
+    (remove-hook 'tramp-cleanup-connection-hook
+                 #'tramp-recentf-cleanup)
+    (remove-hook 'tramp-cleanup-all-connections-hook
+                 #'tramp-recentf-cleanup-all)))
 
 ;; _____________________________________________________________________________
 ;;; WEB BROWSERS
