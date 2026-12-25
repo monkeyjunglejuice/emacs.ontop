@@ -25,16 +25,16 @@
 ;;; Shell integration
 ;;
 ;; Bash - add to ~/.bashrc:
-;; [[ "${INSIDE_EMACS%%,*}" = 'ghostel' ]] &&
-;;     source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.bash"
+;;    [[ "${INSIDE_EMACS%%,*}" = 'ghostel' ]] &&
+;;        source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.bash"
 ;;
 ;; Zsh - add to ~/.zshrc:
-;; [[ "${${INSIDE_EMACS-}%%,*}" = 'ghostel' ]] &&
-;;     source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.zsh"
+;;    [[ "${${INSIDE_EMACS-}%%,*}" = 'ghostel' ]] &&
+;;        source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.zsh"
 ;;
 ;; Fish - add to ~/.config/fish/config.fish:
-;; string match -qr '^ghostel(,|$)' -- "$INSIDE_EMACS";
-;; and source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.fish"
+;;    string match -qr '^ghostel(,|$)' -- "$INSIDE_EMACS";
+;;    and source "$EMACS_GHOSTEL_PATH/etc/shell/ghostel.fish"
 ;;
 ;;; Website:
 ;; <https://dakra.github.io/ghostel>
