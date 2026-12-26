@@ -23,7 +23,8 @@
 ;;
 ;; The mode is off by default. To enable it globally:
 ;;
-;;    (eon-theme-modus-adjust-colors-mode 1)
+;;    (with-eval-after-load 'eon-theme-modus
+;;      (eon-theme-modus-adjust-colors-mode 1))
 ;;
 ;; You can adjust lightness and chroma independently. Here are the defaults:
 ;;
@@ -54,7 +55,9 @@
 ;; Here's how to choose the theme variants and enable the adjustments in
 ;; `eon-personal.el' or `init.el' after the module has loaded:
 ;;
-;;    (eon-theme-modus-adjust-colors-mode 1)
+;;    (with-eval-after-load 'eon-theme-modus
+;;      (eon-theme-modus-adjust-colors-mode 1))
+;;
 ;;    (setopt eon-theme-light 'modus-operandi-tinted
 ;;            eon-theme-dark 'modus-vivendi-tinted
 ;;            eon-theme-variant-default 'light)
