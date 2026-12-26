@@ -38,6 +38,15 @@
 
 (use-package system-packages :ensure t
 
+  :init
+
+  (defcustom eon-system-packages-backend 'eshell
+    "Run system-packages commands via this backend.
+- 'eshell' provides a nicer output and interactivity afterwards.
+- 'async-shell-command' dumps the output verbatim into a simple buffer."
+    :type '(choice (const eshell) (const async-shell-command))
+    :group 'eon-misc)
+
   :config
 
   ;; Rerun detection logic, because Homebrew seems not recognized with Emacs
@@ -70,13 +79,6 @@
 
   ;; Use an `eshell' buffer instead of `async-shell-command'
   ;; TODO Don't just set `eshell-mode', but run command in an actual eshell
-
-  (defcustom eon-system-packages-backend 'eshell
-    "Run system-packages commands via this backend.
-- 'eshell' provides a nicer output and interactivity afterwards.
-- 'async-shell-command' dumps the output verbatim into a simple buffer."
-    :type '(choice (const eshell) (const async-shell-command))
-    :group 'eon-misc)
 
   (defun eon-system-packages--eshell (cmd dir)
     (let ((buf (get-buffer "*system-packages*")))
