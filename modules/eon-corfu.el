@@ -40,7 +40,7 @@
   ;; Autocompletion on?
   (corfu-auto t)
   (corfu-auto-delay 0.1)
-  (corfu-auto-prefix 1)
+  (corfu-auto-prefix 3)
   (corfu-auto-trigger "")
 
   ;; Enable Corfu completion in the minibuffer too?
@@ -50,7 +50,7 @@
   (corfu-count 12)
   (corfu-max-width 120)
   (corfu-scroll-margin 1)
-  (corfu-preselect 'first)
+  (corfu-preselect 'valid)
   (corfu-preview-current nil)
   (corfu-on-exact-match nil)
   (corfu-quit-at-boundary 'separator)
@@ -66,6 +66,7 @@
   (:map corfu-map
         ("TAB" . corfu-complete)
         ([tab] . corfu-complete)
+        ;; Don't steal these keybindings
         ("RET" . nil)))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
