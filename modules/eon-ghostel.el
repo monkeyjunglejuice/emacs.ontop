@@ -144,6 +144,24 @@
   (eshell-load . ghostel-eshell-visual-command-mode))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; CONSULT INTEGRATION
+
+;; Pick a Ghostel terminal via consult with live preview (and create-on-miss)
+;; with the consult-ghostel extension; with a prefix argument the pickers behave
+;; like ghostel / ghostel-project (C-u creates a new terminal).
+(with-eval-after-load 'eon-consult
+  (use-package consult-ghostel :ensure t
+    :config
+    (consult-ghostel-mode 1)
+    :bind
+    (:map ctl-z-g-map
+          ("C-t" . consult-ghostel)
+          :map project-prefix-map
+          ("C-t" . consult-ghostel-project)
+          :map ghostel-semi-char-mode-map
+          ("C-c h" . consult-ghostel-history))))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; EVIL INTEGRATION
 
 (with-eval-after-load 'eon-evil
