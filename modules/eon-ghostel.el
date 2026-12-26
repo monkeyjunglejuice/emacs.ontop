@@ -157,9 +157,7 @@
 ;; <https://github.com/dakra/meow-ghostel>
 
 (with-eval-after-load 'eon-meow
-  (use-package meow-ghostel
-    :vc (:url "https://github.com/dakra/meow-ghostel"
-              :rev :newest)
+  (use-package meow-ghostel :ensure t
     :after (ghostel meow)
     :hook
     (ghostel-mode . meow-ghostel-mode)))
