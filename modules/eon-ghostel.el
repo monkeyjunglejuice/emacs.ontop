@@ -136,11 +136,10 @@
         ("T" . eon-ghostel-new)))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-;;; ESHELL INTEGRATION
-;; Allows Eshell to use Ghostel for visual commands
+;;; GHOSTEL EXTENSIONS
 
+;; Make `eshell-visual-commands' run in Ghostel.
 (use-package ghostel-eshell :ensure nil
-  :after (ghostel eshell)
   :hook
   (eshell-load . ghostel-eshell-visual-command-mode))
 
