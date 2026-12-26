@@ -60,6 +60,8 @@
   :after dired
   :init
   (require 'dired-subtree)
+  :custom
+  (dired-subtree-use-backgrounds . nil)
   :bind
   (:map dired-mode-map
         ("i" . dired-subtree-insert)
