@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.9
+;; Version: 2.8.10
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -2575,30 +2575,35 @@ pretending to clear it."
 ;; Deleting files
 
 (defun eon-trash-on ()
-  "Delete files by moving to the system trash."
+  "Delete files by moving to the system trash.
+This doesn't apply to files deleted over Tramp connections."
   (interactive)
   (setopt delete-by-moving-to-trash t)
   (setopt dired-recursive-deletes 'always)  ; don't ask when directory not empty
-  (message "Trash on: Deleted files will go to system trash."))
+  (message "Trash on: Deleting local files will move them to the system trash."))
 
 (defun eon-trash-off ()
   "Delete files immediately."
   (interactive)
   (setopt delete-by-moving-to-trash nil)
   (setopt dired-recursive-deletes 'top)  ; ask when directory not empty
-  (message "Trash off: Files will be deleted immediately!"))
+  (message "Trash off: files will be deleted immediately!"))
 
 ;; Set the default
 (eon-trash-on)
 
-;; Suppress moving remote files to the local trash when deleting?
-(setopt remote-file-name-inhibit-delete-by-moving-to-trash nil)
+;; Tramp/sudo deletions are permanent: macOS' native trash integration
+;; cannot trash Tramp file names, and remote hosts have no shared trash.
+(setopt remote-file-name-inhibit-delete-by-moving-to-trash t)
 
 ;; Resolve symlinks so that operations are conducted from the file's directory?
 (setopt find-file-visit-truename t)
 
 ;; Auto refresh buffers when contents change?
 (setopt global-auto-revert-non-file-buffers t
+        auto-revert-remote-files t
+        auto-revert-interval 3
+        auto-revert-notify-exclude-dir-regexp mounted-file-systems
         auto-revert-verbose t)
 (global-auto-revert-mode 1)
 
@@ -2612,6 +2617,32 @@ pretending to clear it."
   (interactive)
   (when user-init-file (find-file user-init-file)))
 (keymap-set ctl-z-f-map "i" #'eon-goto-init-file)
+
+;; _____________________________________________________________________________
+;;; TRAMP / REMOTE FILES
+;; <https://www.gnu.org/software/tramp>
+
+(with-eval-after-load 'tramp
+  ;; Ensure that Tramp can find a proper `ls' on a Guix-based host
+  ;; <https://blog.smith-manor.us/tramp_and_guix>
+  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
+  ;; Speed up Tramp
+  ;; <https://coredumped.dev/2025/06/18/making-tramp-go-brrrr.>
+  (setopt tramp-verbose 2
+          tramp-default-method "ssh"
+          tramp-copy-size-limit (* 1 1024 1024)  ; 1 MiB
+          tramp-use-scp-direct-remote-copying t
+          remote-file-name-inhibit-cache 60
+          remote-file-name-inhibit-locks t
+          remote-file-name-inhibit-auto-save-visited t))
+
+(with-eval-after-load 'tramp-integration
+  (with-eval-after-load 'recentf
+    ;; Keep paths to remote files in `recentf-list' for later easy access.
+    (remove-hook 'tramp-cleanup-connection-hook
+                 #'tramp-recentf-cleanup)
+    (remove-hook 'tramp-cleanup-all-connections-hook
+                 #'tramp-recentf-cleanup-all)))
 
 ;; _____________________________________________________________________________
 ;;; RECENT FILES
@@ -2739,8 +2770,8 @@ pretending to clear it."
    ;; Register file renaming in underlying version control system?
    dired-vc-rename-file t
    ;; Check for directory modifications?
-   dired-auto-revert-buffer #'dired-directory-changed-p
-   dired-do-revert-buffer #'dired-directory-changed-p))
+   dired-auto-revert-buffer t
+   dired-do-revert-buffer t))
 
 ;; Hide details in file listings? Toggle via "(" or "<localleader> d"
 (add-hook 'dired-mode-hook #'dired-hide-details-mode)
@@ -2876,8 +2907,9 @@ pretending to clear it."
   ;; You can add more commands benefitting from running in a terminal emulator:
   (eon-add-to-list* 'eshell-visual-commands
                     '("hx" "nnn" "bat" "w3m" "fzf" "nmtui" "brew"
-                      "pi" "codex" "claude" "autolith"
-                      "julia" "utop" "iex" "ghcup")))
+                      "pi" "codex" "claude" "autolith" "nodecode" "maki"
+                      "julia" "utop" "iex"
+                      "opam" "ghcup")))
 
 ;; Launch an Eshell buffer: "<leader> e e"; re-visit the buffer by repeating
 (keymap-set ctl-z-e-map "e" #'eshell)
@@ -3110,33 +3142,6 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
 ;;; PINENTRY
 
 (setopt epg-pinentry-mode 'loopback)
-
-;; _____________________________________________________________________________
-;;; TRAMP / REMOTE EDITING
-;; <https://www.gnu.org/software/tramp>
-
-(with-eval-after-load 'tramp
-  ;; Ensure that Tramp can find a proper `ls' on a Guix-based host
-  ;; <https://blog.smith-manor.us/tramp_and_guix>
-  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
-  ;; Speed up Tramp
-  ;; <https://coredumped.dev/2025/06/18/making-tramp-go-brrrr.>
-  (setopt tramp-verbose 2
-          tramp-default-method "ssh"
-          tramp-copy-size-limit (* 1 1024 1024)  ; 1 MiB
-          tramp-use-scp-direct-remote-copying t
-          tramp-completion-reread-directory-timeout 60
-          remote-file-name-inhibit-cache 60
-          remote-file-name-inhibit-locks t
-          remote-file-name-inhibit-auto-save-visited t))
-
-(with-eval-after-load 'tramp-integration
-  (with-eval-after-load 'recentf
-    ;; Keep paths to remote files in `recentf-list' for later easy access.
-    (remove-hook 'tramp-cleanup-connection-hook
-                 #'tramp-recentf-cleanup)
-    (remove-hook 'tramp-cleanup-all-connections-hook
-                 #'tramp-recentf-cleanup-all)))
 
 ;; _____________________________________________________________________________
 ;;; WEB BROWSERS
